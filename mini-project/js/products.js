@@ -16,10 +16,12 @@ async function fetchJson(url, ms = 4000) {
 
 async function getProducts() {
   try {
-    return await fetchJson(API_URL);
-  } catch (err) {
-    console.warn("API failed, using local data:", err);
-    return await fetchJson(LOCAL_URL);
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error(res.status);
+    return await res.json();
+  } catch {
+    const res = await fetch(LOCAL_URL);
+    return await res.json();
   }
 }
 
