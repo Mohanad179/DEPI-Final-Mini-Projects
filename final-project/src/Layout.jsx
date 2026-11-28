@@ -1,5 +1,6 @@
 import Sidebar from "./layouts/Sidebar";
 import { Outlet } from "react-router-dom";
+import Topbar from "./layouts/Topbar";
 
 export default function Layout() {
   return (
@@ -8,6 +9,7 @@ export default function Layout() {
       <div className="flex min-h-screen">
         <Sidebar />
         <div className="min-w-0 flex-1">
+            <Topbar/>
           <main className="p-6">
             <Outlet />
           </main>
