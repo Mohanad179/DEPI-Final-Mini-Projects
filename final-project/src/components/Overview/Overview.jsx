@@ -61,7 +61,7 @@ function getInitials(name) {
 
 /* ============================ الكمبوننت ============================ */
 
-export default function Overview() {
+export default function OverviewSection() {
 
   const [stats, setStats] = useState(null);
   const [patients, setPatients] = useState([]);
