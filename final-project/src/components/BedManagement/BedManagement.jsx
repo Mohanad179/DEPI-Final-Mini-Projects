@@ -57,7 +57,7 @@ export default function BedManagementSection() {
 
       <p className="mt-2 flex items-center text-sm text-gray-500">
         <Dot size={20} color="green" className="shrink-0" />
-        The right bed. The right care. Real-time capacity at a glance
+        Live capacity and room allocation across all departments
       </p>
 
       {/* stats card  */}
