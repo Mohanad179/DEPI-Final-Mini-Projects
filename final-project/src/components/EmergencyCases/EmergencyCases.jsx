@@ -1,18 +1,8 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import {
-  Search,
-  Plus,
-  MoreHorizontal,
-  ChevronLeft,
-  ChevronRight,
-  AlertCircle,
-  ListFilter,
-  Dot,
-} from "lucide-react";
+import {Search,Plus,MoreHorizontal,ChevronLeft,ChevronRight,AlertCircle,ListFilter,Dot,} from "lucide-react";
 import PatientDetails from "../PatientDetails/PatientDetails";
 
-const PATIENTS_API_URL = "https://6b09df9f6a4ecd58b00804b5.mockapi.io/patients";
 const PAGE_SIZE = 6;
 
 const priorityInfo = {
@@ -45,13 +35,7 @@ const statusStyles = {
 };
 
 function getInitials(name = "") {
-  return name
-    .trim()
-    .split(" ")
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
+  return name.trim().split(" ").slice(0, 2).map((word) => word[0]).join("").toUpperCase();
 }
 
 export function formatArrival(date) {
@@ -109,7 +93,7 @@ export default function EmergencyCasesSection() {
   async function getPatients() {
     try {
       let response = await axios.get(
-        PATIENTS_API_URL,
+        "https://6b09df9f6a4ecd58b00804b5.mockapi.io/patients",
       );
       setPatients(response.data);
     } catch (error) {
@@ -293,7 +277,7 @@ export default function EmergencyCasesSection() {
                 className="h-10 w-full appearance-none rounded-md border border-[#dce4eb] bg-white pl-3 pr-8 text-sm text-[#526176] outline-none transition hover:border-teal focus:border-teal focus:ring-2 focus:ring-teal/10"
               >
                 <option value="all">All statuses</option>
-                <option value="In treatment">In treatment</option>
+                <option value="In Treatment">In treatment</option>
                 <option value="Observation">Observation</option>
                 <option value="Waiting">Waiting</option>
                 <option value="Discharged">Discharged</option>
@@ -318,16 +302,7 @@ export default function EmergencyCasesSection() {
           <table className="w-full min-w-240 border-collapse text-left">
             <thead>
               <tr className="h-10 border-b border-line bg-[#fafbfd]">
-                {[
-                  "PRIORITY",
-                  "PATIENT",
-                  "ARRIVAL",
-                  "CONDITION",
-                  "ASSIGNED DOCTOR",
-                  "STATUS",
-                  "WAITING",
-                  "",
-                ].map((heading, index) => (
+                {["PRIORITY","PATIENT","ARRIVAL","CONDITION","ASSIGNED DOCTOR","STATUS","WAITING","",].map((heading, index) => (
                   <th
                     key={index}
                     className="px-4 text-xs font-semibold tracking-[0.04em] text-[#7b899b]"
