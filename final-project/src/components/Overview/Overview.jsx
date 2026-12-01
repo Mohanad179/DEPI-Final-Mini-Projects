@@ -6,6 +6,7 @@ import {
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { BEDS_URL, PATIENTS_URL, STAFF_URL, STATS_URL } from "../../data/API";
 
 /* ====================== دوال مساعدة ====================== */
 
@@ -72,7 +73,7 @@ export default function OverviewSection() {
   async function getStats() {
     try {
       let response = await axios.get(
-        'https://6b09df9f6a4ecd58b00804b5.mockapi.io/statistics'
+        STATS_URL
       );
       setStats(response.data[0]);
     } catch (error) {
@@ -83,7 +84,7 @@ export default function OverviewSection() {
   async function getPatients() {
     try {
       let response = await axios.get(
-        'https://6b09df9f6a4ecd58b00804b5.mockapi.io/patients'
+        PATIENTS_URL
       );
       setPatients(response.data);
     } catch (error) {
@@ -94,7 +95,7 @@ export default function OverviewSection() {
   async function getBeds() {
     try {
       let response = await axios.get(
-        'https://6b09d76f6a4ecd58b007fde5.mockapi.io/beds'
+        BEDS_URL
       );
       setBeds(response.data);
     } catch (error) {
@@ -105,7 +106,7 @@ export default function OverviewSection() {
   async function getStaff() {
     try {
       let response = await axios.get(
-        'https://6b09d76f6a4ecd58b007fde5.mockapi.io/staff'
+        STAFF_URL
       );
       setStaff(response.data);
     } catch (error) {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import {Search,Plus,MoreHorizontal,ChevronLeft,ChevronRight,AlertCircle,ListFilter,Dot,} from "lucide-react";
 import PatientDetails from "../PatientDetails/PatientDetails";
+import { PATIENTS_URL } from "../../data/API";
 
 const PAGE_SIZE = 6;
 
@@ -93,7 +94,7 @@ export default function EmergencyCasesSection() {
   async function getPatients() {
     try {
       let response = await axios.get(
-        "https://6b09df9f6a4ecd58b00804b5.mockapi.io/patients",
+        PATIENTS_URL,
       );
       setPatients(response.data);
     } catch (error) {

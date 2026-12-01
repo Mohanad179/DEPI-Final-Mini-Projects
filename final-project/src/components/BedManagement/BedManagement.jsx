@@ -3,6 +3,7 @@ import { Activity, Clock, Dot, TrendingUp } from "lucide-react";
 import { useState, useEffect } from "react";
 import DataCard from "../DataCard/DataCard";
 import MiniBars from "../MiniBars/MiniBars";
+import { BEDS_URL, STATS_URL } from "../../data/API";
 // import BedCard from "./BedCard";
 
 export default function BedManagementSection() {
@@ -25,7 +26,7 @@ export default function BedManagementSection() {
   async function getStats() {
     try {
       let response = await axios.get(
-        "https://6b09df9f6a4ecd58b00804b5.mockapi.io/statistics",
+        STATS_URL,
       );
       setStats(response.data[0]);
     } catch (error) {
@@ -36,7 +37,7 @@ export default function BedManagementSection() {
   async function getBeds() {
     try {
       let response = await axios.get(
-        "https://6b09d76f6a4ecd58b007fde5.mockapi.io/beds",
+        BEDS_URL,
       );
       setBeds(response.data);
     } catch (error) {
