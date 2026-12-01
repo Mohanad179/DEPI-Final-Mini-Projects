@@ -32,7 +32,7 @@ export default function BedCard({ bed, onClick }) {
   return (
     <div
       onClick={onClick}
-      className={`cursor-pointer rounded-xl border border-t-4 border-gray-200 p-4 transition-transform duration-200 ease-out hover:scale-105 ${s.top} ${s.card}`}
+      className={`cursor-pointer rounded-xl border border-t-4 border-gray-200 p-4 transition duration-200 ease-out hover:scale-105 hover:shadow-lg ${s.top} ${s.card}`}
     >
       <div className="flex items-center justify-between text-[10px] uppercase tracking-wide text-gray-500">
         <span>Room {bed.roomNumber}</span>
