@@ -1,6 +1,6 @@
 import { BedDouble } from "lucide-react";
 
-const styles = {
+export const styles = {
   Available: {
     top: "border-t-emerald-500",
     card: "bg-white",
@@ -27,11 +27,12 @@ const styles = {
   },
 };
 
-export default function BedCard({ bed }) {
+export default function BedCard({ bed, onClick }) {
   const s = styles[bed.status];
   return (
     <div
-      className={`rounded-xl border border-t-4 border-gray-200 p-4 ${s.top} ${s.card}`}
+      onClick={onClick}
+      className={`cursor-pointer rounded-xl border border-t-4 border-gray-200 p-4 transition-transform duration-200 ease-out hover:scale-105 ${s.top} ${s.card}`}
     >
       <div className="flex items-center justify-between text-[10px] uppercase tracking-wide text-gray-500">
         <span>Room {bed.roomNumber}</span>
