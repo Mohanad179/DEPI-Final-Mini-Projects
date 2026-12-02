@@ -1,11 +1,10 @@
 import axios from "axios";
 import {
   Activity,
-  Clock,
   Dot,
   Plus,
   SlidersHorizontal,
-  TrendingUp,
+   Wrench 
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import DataCard from "../DataCard/DataCard";
@@ -32,11 +31,12 @@ export default function BedManagementSection() {
 
   const occupiedPercent = stats ? (occupiedRatio * 100).toFixed(1) + "%" : "";
   const otherPercent = stats ? (otherRatio * 100).toFixed(1) + "%" : "";
-
+  let [data, setData] = useState([]);
   async function getStats() {
     try {
       let response = await axios.get(STATS_URL);
       setStats(response.data[0]);
+      setData(response.data);
     } catch (error) {
       console.log(error);
     }
@@ -98,58 +98,58 @@ export default function BedManagementSection() {
           </div>
 
           {/* Occupied Beds */}
-          <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
-                <Activity size={20} />
-              </div>
-              <div className="flex items-center gap-1 text-xs font-medium text-teal-600">
-                <TrendingUp size={14} />
-                <p>{occupiedPercent}</p>
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <p className="text-sm text-gray-500">Occupied beds</p>
-              <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
-                <p className="text-3xl font-semibold text-slate-900">
-                  {stats?.occupiedBeds ?? "—"}
+          {data.map((item) => (
+            <div key={item.id} className="contents">
+              {/* Occupied Beds */}
+              <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm hover:shadow-md">
+                <div className="flex justify-between items-center">
+                  <div className="bg-orange-50 text-orange-600 p-3 rounded-xl">
+                    <Activity size={23} />
+                  </div>
+                  <span className="text-orange-600 bg-orange-50 px-3 py-1 rounded-full text-xs font-semibold">
+                    Occupancy
+                  </span>
+                </div>
+                <p className="text-gray-500 text-sm mt-5">
+                  Occupied Beds
                 </p>
-                <MiniBars
-                  ratio={occupiedRatio}
-                  on="bg-amber-300"
-                  off="bg-amber-100"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Preparing & reserved */}
-          <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
-                <Clock size={20} />
-              </div>
-              <div className="flex items-center gap-1 text-xs font-medium text-teal-600">
-                <TrendingUp size={14} />
-                <p>{otherPercent}</p>
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <p className="text-sm text-gray-500">Preparing & reserved</p>
-              <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
-                <p className="text-3xl font-semibold text-slate-900">
-                  {stats?.otherBeds ?? "—"}
+                <div className="flex justify-between items-center mt-2">
+                  <h2 className="text-3xl font-bold text-gray-800">
+                    {item.occupiedBeds}
+                  </h2>
+                  <MiniBars ratio={ratio(item.occupiedBeds, item.totalHospitalBeds)} on="bg-amber-300" off="bg-amber-100" />
+                </div>
+                <p className="text-xs text-gray-400 mt-3">
+                  Currently occupied hospital beds
                 </p>
-                <MiniBars
-                  ratio={otherRatio}
-                  on="bg-teal-300"
-                  off="bg-teal-100"
-                />
+              </div>
+
+              {/* Reserved & Maintenance */}
+              <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm hover:shadow-md">
+                <div className="flex justify-between items-center">
+                  <div className="bg-gray-100 text-gray-600 p-3 rounded-xl">
+                    <Wrench size={23} />
+                  </div>
+                  <span className="text-gray-600 bg-gray-100 px-3 py-1 rounded-full text-xs font-semibold">
+                    Unavailable
+                  </span>
+                </div>
+                <p className="text-gray-500 text-sm mt-5">
+                  Reserved & Maintenance
+                </p>
+                <div className="flex justify-between items-center mt-2">
+                  <h2 className="text-3xl font-bold text-gray-800">
+                    {item.otherBeds}
+                  </h2>
+                  <MiniBars ratio={ratio(item.otherBeds, item.totalHospitalBeds)} on="bg-slate-300" off="bg-slate-100" />
+                </div>
+                <p className="text-xs text-gray-400 mt-3">
+                  Reserved or under maintenance
+                </p>
               </div>
             </div>
-          </div>
+          ))}
+
         </div>
 
         {/* filters */}
