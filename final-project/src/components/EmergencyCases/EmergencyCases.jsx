@@ -3,6 +3,7 @@ import axios from "axios";
 import {Search,Plus,MoreHorizontal,ChevronLeft,ChevronRight,AlertCircle,ListFilter,Dot,} from "lucide-react";
 import PatientDetails from "../PatientDetails/PatientDetails";
 import { PATIENTS_URL } from "../../data/API";
+import RegisterPatient from "./Registerpatient";
 
 const PAGE_SIZE = 6;
 
@@ -85,6 +86,7 @@ function getWaitingTime(date) {
 export default function EmergencyCasesSection() {
   const [patients, setPatients] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
+  const [addPatient, setAddPatient] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [priority, setPriority] = useState("all");
@@ -93,9 +95,7 @@ export default function EmergencyCasesSection() {
 
   async function getPatients() {
     try {
-      let response = await axios.get(
-        PATIENTS_URL,
-      );
+      let response = await axios.get(PATIENTS_URL);
       setPatients(response.data);
     } catch (error) {
       console.log(error);
@@ -129,10 +129,7 @@ export default function EmergencyCasesSection() {
   }, [search, priority, status]);
 
   // pagination
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredPatients.length / PAGE_SIZE),
-  );
+  const totalPages = Math.max(1,Math.ceil(filteredPatients.length / PAGE_SIZE),);
   const startIndex = (page - 1) * PAGE_SIZE;
   const currentPatients = filteredPatients.slice(
     startIndex,
@@ -140,9 +137,7 @@ export default function EmergencyCasesSection() {
   );
 
   // average waiting time
-  const waitingPatients = patients.filter(
-    (patient) => patient.status === "Waiting",
-  );
+  const waitingPatients = patients.filter((patient) => patient.status === "Waiting",);
   const averageWaitTime = waitingPatients.length
     ? Math.round(
         waitingPatients.reduce((total, patient) => {
@@ -180,10 +175,7 @@ export default function EmergencyCasesSection() {
             Triage, prioritize, and coordinate emergency patient care
           </p>
         </div>
-        <button
-          type="button"
-          className="flex h-10 items-center gap-2 rounded-md bg-[#087f70] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#06695d] active:scale-95"
-        >
+        <button type="button" onClick={() => setAddPatient(true)} className="flex h-10 cursor-pointer items-center gap-2 rounded-md bg-[#087f70] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#06695d] active:scale-95" >
           <Plus size={16} strokeWidth={2.5} />
           Register patient
         </button>
@@ -195,8 +187,7 @@ export default function EmergencyCasesSection() {
             <div>
               <p className="text-sm font-bold text-white">
                 {
-                  patients.filter((patient) => patient.priority === "Critical")
-                    .length
+                  patients.filter((patient) => patient.priority === "Critical").length
                 }{" "}
                 critical patients
               </p>
@@ -208,8 +199,7 @@ export default function EmergencyCasesSection() {
           <div className="flex flex-1 items-center justify-center gap-2.5 px-3 py-3.5 self-stretch border-r border-white/10 h-20">
             <span className="text-xl font-bold leading-none text-white">
               {
-                patients.filter((patient) => patient.status !== "Discharged")
-                  .length
+                patients.filter((patient) => patient.status !== "Discharged").length
               }
             </span>
             <span className="whitespace-nowrap text-xs text-slate-400">
@@ -239,62 +229,34 @@ export default function EmergencyCasesSection() {
       <div className="overflow-hidden rounded-[11px] border border-[#dfe6ed] bg-white shadow-[0_2px_8px_rgba(16,29,53,0.025)]">
         <div className="flex flex-col gap-2.5 border-b border-line p-4 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#91a0b1]"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search patient name, ID, or condition..."
-              className="h-10 w-full rounded-md border border-[#dce4eb] bg-white pl-9 pr-3 text-sm text-ink outline-none placeholder:text-[#a4afbc] transition focus:border-teal focus:ring-2 focus:ring-teal/10"
-            />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#91a0b1]" />
+            <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient name, ID, or condition..." className="h-10 w-full rounded-md border border-[#dce4eb] bg-white pl-9 pr-3 text-sm text-ink outline-none placeholder:text-[#a4afbc] transition focus:border-teal focus:ring-2 focus:ring-teal/10" />
           </div>
           <div className="w-full sm:w-40">
             <div className="relative">
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-                className="h-10 w-full appearance-none rounded-md border border-[#dce4eb] bg-white pl-3 pr-8 text-sm text-[#526176] outline-none transition hover:border-teal focus:border-teal focus:ring-2 focus:ring-teal/10"
-              >
+              <select value={priority} onChange={(e) => setPriority(e.target.value)} className="h-10 w-full appearance-none rounded-md border border-[#dce4eb] bg-white pl-3 pr-8 text-sm text-[#526176] outline-none transition hover:border-teal focus:border-teal focus:ring-2 focus:ring-teal/10">
                 <option value="all">All priorities</option>
                 <option value="P1">P1</option>
                 <option value="P2">P2</option>
                 <option value="P3">P3</option>
                 <option value="P4">P4</option>
               </select>
-              <ChevronRight
-                size={16}
-                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rotate-90 text-[#8290a1]"
-              />
+              <ChevronRight size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rotate-90 text-[#8290a1]" />
             </div>
           </div>
           <div className="w-full sm:w-40">
             <div className="relative">
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="h-10 w-full appearance-none rounded-md border border-[#dce4eb] bg-white pl-3 pr-8 text-sm text-[#526176] outline-none transition hover:border-teal focus:border-teal focus:ring-2 focus:ring-teal/10"
-              >
+              <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 w-full appearance-none rounded-md border border-[#dce4eb] bg-white pl-3 pr-8 text-sm text-[#526176] outline-none transition hover:border-teal focus:border-teal focus:ring-2 focus:ring-teal/10" >
                 <option value="all">All statuses</option>
                 <option value="In Treatment">In treatment</option>
                 <option value="Observation">Observation</option>
                 <option value="Waiting">Waiting</option>
                 <option value="Discharged">Discharged</option>
               </select>
-              <ChevronRight
-                size={16}
-                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rotate-90 text-[#8290a1]"
-              />
+              <ChevronRight size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rotate-90 text-[#8290a1]" />
             </div>
           </div>
-          <button
-            type="button"
-            onClick={clearFilters}
-            title="Clear filters"
-            className="flex h-10 w-full items-center justify-center rounded-md border border-[#dce4eb] text-[#64758a] transition hover:border-teal hover:bg-[#f0faf9] hover:text-[#087f70] sm:w-10"
-          >
+          <button type="button" onClick={clearFilters} title="Clear filters" className="flex h-10 w-full items-center justify-center rounded-md border border-[#dce4eb] text-[#64758a] transition hover:border-teal hover:bg-[#f0faf9] hover:text-[#087f70] sm:w-10" >
             {" "}
             <ListFilter size={16} />
           </button>
@@ -304,10 +266,7 @@ export default function EmergencyCasesSection() {
             <thead>
               <tr className="h-10 border-b border-line bg-[#fafbfd]">
                 {["PRIORITY","PATIENT","ARRIVAL","CONDITION","ASSIGNED DOCTOR","STATUS","WAITING","",].map((heading, index) => (
-                  <th
-                    key={index}
-                    className="px-4 text-xs font-semibold tracking-[0.04em] text-[#7b899b]"
-                  >
+                  <th key={index} className="px-4 text-xs font-semibold tracking-[0.04em] text-[#7b899b]" >
                     {heading}
                   </th>
                 ))}
@@ -334,15 +293,9 @@ export default function EmergencyCasesSection() {
                 </tr>
               ) : (
                 currentPatients.map((patient) => (
-                  <tr
-                    key={patient.id}
-                    onClick={() => setSelectedPatient(patient)}
-                    className="h-16 border-b border-[#e9eef3] transition-colors hover:bg-[#f8fbfc] cursor-pointer"
-                  >
+                  <tr key={patient.id} onClick={() => setSelectedPatient(patient)} className="h-16 border-b border-[#e9eef3] transition-colors hover:bg-[#f8fbfc] cursor-pointer" >
                     <td className="px-4">
-                      <span
-                        className={`inline-flex min-w-9 items-center justify-center gap-1 rounded px-2 py-1.5 text-xs font-bold ${priorityInfo[patient.priority]?.style || "bg-slate-100 text-slate-500"}`}
-                      >
+                      <span className={`inline-flex min-w-9 items-center justify-center gap-1 rounded px-2 py-1.5 text-xs font-bold ${priorityInfo[patient.priority]?.style || "bg-slate-100 text-slate-500"}`} >
                         <span className="h-1 w-1 rounded-full bg-current" />
                         {priorityInfo[patient.priority]?.label ||
                           patient.priority}
@@ -350,9 +303,7 @@ export default function EmergencyCasesSection() {
                     </td>
                     <td className="px-4">
                       <div className="flex items-center gap-2.5">
-                        <div
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${priorityInfo[patient.priority]?.avatar}`}
-                        >
+                        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${priorityInfo[patient.priority]?.avatar}`} >
                           {getInitials(patient.patientName)}
                         </div>
                         <div className="min-w-0">
@@ -397,25 +348,17 @@ export default function EmergencyCasesSection() {
                       </div>
                     </td>
                     <td className="px-4">
-                      <span
-                        className={`inline-flex whitespace-nowrap rounded px-2 py-1 text-xs font-semibold ${statusStyles[patient.status] || "bg-slate-100 text-slate-600"}`}
-                      >
+                      <span className={`inline-flex whitespace-nowrap rounded px-2 py-1 text-xs font-semibold ${statusStyles[patient.status] || "bg-slate-100 text-slate-600"}`} >
                         {patient.status}
                       </span>
                     </td>
                     <td className="px-4">
-                      <span
-                        className={`whitespace-nowrap text-xs font-semibold ${getWaitingTime(patient.arrivalTime).includes("min") && Number.parseInt(getWaitingTime(patient.arrivalTime)) < 15 ? "text-red-500" : "text-[#526176]"}`}
-                      >
+                      <span className={`whitespace-nowrap text-xs font-semibold ${getWaitingTime(patient.arrivalTime).includes("min") && Number.parseInt(getWaitingTime(patient.arrivalTime)) < 15 ? "text-red-500" : "text-[#526176]"}`} >
                         {getWaitingTime(patient.arrivalTime)}
                       </span>
                     </td>
                     <td className="px-4">
-                      <button
-                        type="button"
-                        title="View patient details"
-                        className="rounded p-1.5 text-[#8190a2] transition hover:bg-[#edf3f6] hover:text-[#087f70]"
-                      >
+                      <button type="button" title="View patient details" className="rounded p-1.5 text-[#8190a2] transition hover:bg-[#edf3f6] hover:text-[#087f70]" >
                         <MoreHorizontal size={18} />
                       </button>
                     </td>
@@ -440,11 +383,7 @@ export default function EmergencyCasesSection() {
             emergency cases
           </p>
           <div className="flex items-center gap-1">
-            <button
-              disabled={page === 1}
-              onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-              className="flex h-8 items-center gap-1 rounded border border-[#e1e8ee] px-2.5 text-xs text-[#65758a] transition hover:bg-bg disabled:cursor-not-allowed disabled:opacity-40"
-            >
+            <button disabled={page === 1} onClick={() => setPage((prev) => Math.max(1, prev - 1))} className="flex h-8 items-center gap-1 rounded border border-[#e1e8ee] px-2.5 text-xs text-[#65758a] transition hover:bg-bg disabled:cursor-not-allowed disabled:opacity-40" >
               <ChevronLeft size={14} />
               Previous
             </button>
@@ -460,29 +399,22 @@ export default function EmergencyCasesSection() {
                   {index > 0 && array[index - 1] !== number - 1 && (
                     <span className="px-0.5 text-xs text-[#91a0b1]">...</span>
                   )}
-                  <button
-                    onClick={() => setPage(number)}
-                    className={`h-8 min-w-8 rounded px-2 text-xs font-semibold transition ${page === number ? "bg-[#087f70] text-white shadow-sm" : "border border-[#e1e8ee] text-[#64758a] hover:bg-[#f1f6f7]"}`}
-                  >
+                  <button onClick={() => setPage(number)} className={`h-8 min-w-8 rounded px-2 text-xs font-semibold transition ${page === number ? "bg-[#087f70] text-white shadow-sm" : "border border-[#e1e8ee] text-[#64758a] hover:bg-[#f1f6f7]"}`} >
                     {number}
                   </button>
                 </span>
               ))}
-            <button
-              disabled={page === totalPages}
-              onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-              className="flex h-8 items-center gap-1 rounded border border-[#e1e8ee] px-2.5 text-xs text-[#65758a] transition hover:bg-bg disabled:cursor-not-allowed disabled:opacity-40"
-            >
+            <button disabled={page === totalPages} onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))} className="flex h-8 items-center gap-1 rounded border border-[#e1e8ee] px-2.5 text-xs text-[#65758a] transition hover:bg-bg disabled:cursor-not-allowed disabled:opacity-40" >
               Next
               <ChevronRight size={14} />
             </button>
           </div>
         </div>
       </div>
-      <PatientDetails
-        patient={selectedPatient}
-        onClose={() => setSelectedPatient(null)}
-      />
+      <PatientDetails patient={selectedPatient} onClose={() => setSelectedPatient(null)} />
+      {addPatient && (
+        <RegisterPatient onClose={() => setAddPatient(false)} onSuccess={getPatients}/>
+      )}
     </div>
   );
 }

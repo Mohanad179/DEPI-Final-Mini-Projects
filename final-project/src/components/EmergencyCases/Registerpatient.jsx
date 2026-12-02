@@ -1,0 +1,245 @@
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import axios from "axios";
+import { BEDS_URL, PATIENTS_URL, STAFF_URL } from "../../data/API";
+import { X } from "lucide-react";
+
+export default function RegisterPatient({ onClose, onSuccess }) {
+    const [beds, setBeds] = useState([]);
+    const [doctor, setDoctors] = useState([]);
+    const [apiError, setApiError] = useState("");
+
+    const {
+        register,
+        handleSubmit,
+        watch,
+        formState: { errors, isSubmitting },
+    } = useForm({
+    defaultValues: {
+        patientName: "",
+        age: "",
+        gender: "",
+        condition: "",
+        priority: "",
+        department: "",
+        assignedDoctor: "",
+        status: "",
+        arrivalTime: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16),
+        bedNumber: "",
+    },
+    });
+    
+    async function addNewPatient(formData){
+        try {
+            await axios.post(PATIENTS_URL, formData)
+            await onSuccess();
+            onClose();
+        } catch (error) {
+            console.log(error);
+            setApiError(error.response?.data?.message)
+        }
+    }
+
+    const selectedDepartment = watch("department");
+
+    async function getBeds(){
+        try {
+            const response = await axios.get(BEDS_URL);
+            setBeds(response.data);
+        } catch (error) {
+            console.log(error);
+            setApiError(error.response?.data?.message)
+        }
+    }
+    async function getDoctors(){
+        try {
+            const response = await axios.get(STAFF_URL);
+            setDoctors(response.data);
+        } catch (error) {
+            console.log(error);
+            setApiError(error.response?.data?.message)
+        }
+    }
+    useEffect(() => {
+        getBeds();
+        getDoctors();
+    }, []);
+
+    const availableBeds = beds.filter((bed) =>bed.status === "Available" &&(!selectedDepartment || bed.department === selectedDepartment));
+    const availableDoctors = doctor.filter((doctor) =>doctor.role === "Doctor" &&(!selectedDepartment ||doctor.department === selectedDepartment));
+    
+    const ErrorMessage = ({ name }) => {
+        return errors[name] ? (
+            <p className="mt-1 text-[11px] text-red-500">
+                {errors[name].message}
+            </p>
+        ) : null;
+    };
+
+    return (
+        <div onClick={onClose}  className="fixed inset-0 z-60 flex items-center justify-center bg-black/40 p-4">
+            <form onSubmit={handleSubmit(addNewPatient)} onClick={(e) => e.stopPropagation()} noValidate className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl" >
+                <div className="mb-4 flex items-center justify-between">
+                    <div>
+                        <h2 className="text-lg font-bold text-[#101D2D]">Register patient</h2>
+                        <p className="mt-1 text-xs text-slate-400">Enter patient information to register a new emergency case.</p>
+                    </div>
+                    <button type="button" onClick={onClose} className="rounded-md border border-[#e1e8ee] p-1.5 text-[#8190a2] transition hover:bg-slate-100 hover:text-slate-700" aria-label="Close patient details" > <X size={16} /> </button>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label className="text-sm text-slate-600 sm:col-span-2">
+                        Patient name
+                        <input
+                            {...register("patientName", {
+                                required: "Patient name is required",
+                                minLength: {
+                                value: 3,
+                                message: "Name must be at least 3 characters",
+                                },
+                            })}
+                            className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10"
+                            placeholder="Enter patient name"/>
+                        <ErrorMessage name="patientName" />
+                    </label>
+                    <label className="text-sm text-slate-600">
+                        Age
+                        <input
+                            type="number"
+                            {...register("age", {
+                                required: "Age is required",
+                                valueAsNumber: true,
+                                min: {
+                                value: 1,
+                                message: "Age must be at least 1",
+                                },
+                                max: {
+                                value: 120,
+                                message: "Age cannot exceed 120",
+                                },
+                            })}
+                            className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10"
+                            placeholder="Enter age"
+                        />
+                        <ErrorMessage name="age" />
+                    </label>
+                    <label className="text-sm text-slate-600">
+                        Gender
+                        <select {...register("gender" ,{
+                            required: "Gender is required"
+                        })} 
+                        className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10">
+                            
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                        <ErrorMessage name="gender" />
+                    </label>
+                    <label className="text-sm text-slate-600 sm:col-span-2">
+                        Condition
+                        <input
+                            {...register("condition", {
+                                required: "Condition is required",
+                            })}
+                            className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10"
+                            placeholder="Enter patient condition"
+                        />
+                        <ErrorMessage name="condition" />
+                    </label>
+                    <label className="text-sm text-slate-600">
+                        Priority
+                        <select {...register("priority", {required: "Priority is required"})} className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10">
+                            <option value="">Select priority</option>
+                            {["Critical", "High", "Medium", "Low"].map((item , index) => (
+                                <option key={index} value={item}>
+                                {item}
+                                </option>
+                            ))}
+                        </select>
+                        <ErrorMessage name="priority" />
+                    </label>
+                    <label className="text-sm text-slate-600">
+                        Department
+                        <select {...register("department" , {required: "Department is required"})} className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10">
+                            <option value="">Select department</option>
+                            {["Emergency","ICU","General"].map((item) => (
+                                <option key={item} value={item}>
+                                {item}
+                                </option>
+                            ))}
+                        </select>
+                        <ErrorMessage name="department" />
+                    </label>
+                    <label className="text-sm text-slate-600">
+                        Assigned doctor
+                        <select
+                        {...register("assignedDoctor", {
+                            required: "Please select a doctor",
+                        })}
+                        className="mt-1.5 w-full rounded-md border border-[#dce4eb] bg-white px-3 py-2 text-sm outline-none focus:border-teal">
+                            <option value="">Select doctor</option>
+                            {availableDoctors.map((doctor) => (
+                                <option key={doctor.name} value={doctor.name}>
+                                {doctor.name}
+                                </option>
+                            ))}
+                            </select>
+                        <ErrorMessage name="assignedDoctor" />
+                    </label>
+                    <label className="text-sm text-slate-600">
+                        Status
+                    <select {...register("status" , {required: "status is required"})} className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10">
+                            <option value="">Select status</option>
+                            {["Waiting", "In Treatment", "Observation", "Discharged"].map((item) => (
+                                <option key={item} value={item}>
+                                {item}
+                                </option>
+                            ))}
+                        </select>
+                        <ErrorMessage name="status" />
+                    </label>
+                    <label className="text-sm text-slate-600">
+                        Arrival time
+                        <input
+                            type="datetime-local"
+                            {...register("arrivalTime", {
+                                required: "Arrival time is required",
+                            })}
+                            className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10"/>
+                        <ErrorMessage name="arrivalTime" />
+                    </label>
+                    <label className="text-sm text-slate-600">
+                        Bed number
+                        <select
+                            {...register("bedNumber", {
+                                required: "Please select a bed",
+                            })}
+                            className="mt-1.5 w-full rounded-md border  border-[#dce4eb] bg-white px-3 py-2 text-sm outline-none focus:border-teal">
+                            
+                            <option value="">Select bed</option>
+                            {availableBeds.map((bed) => (
+                                <option key={bed.id} value={bed.bedNumber}>
+                                    {bed.bedNumber} - Room {bed.roomNumber} ({bed.department})
+                                </option>
+                            ))}
+                            </select>
+                        <ErrorMessage name="bedNumber" />
+                    </label>
+                </div>
+
+                {apiError && (
+                    <p className="mt-3 text-xs text-red-500">{apiError}</p>
+                )}
+
+                <div className="mt-5 flex justify-end gap-2">
+                    <button type="button" onClick={onClose} className="cursor-pointer rounded-lg border border-slate-200 px-4 py-2 text-sm transition  hover:bg-danger hover:text-white" > 
+                        Cancel
+                    </button>
+                    <button type="submit" disabled={isSubmitting} className="cursor-pointer rounded-lg bg-success px-4 py-2 text-sm font-medium text-white transition hover:bg-[#18a88b] disabled:cursor-not-allowed disabled:opacity-50" >
+                        {isSubmitting ? "Registering..." : "Register patient"}
+                    </button>
+                </div>
+            </form>
+        </div>
+    );
+}

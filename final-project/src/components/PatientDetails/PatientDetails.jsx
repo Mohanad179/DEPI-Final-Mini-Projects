@@ -107,8 +107,8 @@ export default function PatientDetails({patient,onClose}) {
             </section>
 
             <div className="flex gap-2 border-t border-[#e9eef3] pt-4">
-                <button className="flex-1 rounded-md border border-[#dce4eb] bg-transparent py-3 text-xs font-semibold text-[#526176] transition hover:bg-success hover:text-white"> Update status</button>
-                <button className="flex-1 rounded-md bg-[#087f70] py-3 text-xs font-semibold text-white transition hover:bg-[#06695d]">Open patient record</button>
+                <button className="flex-1 rounded-md border border-[#dce4eb] bg-transparent py-3 text-xs font-semibold text-[#526176] transition hover:bg-success hover:text-white cursor-pointer"> Update status</button>
+                <button className="flex-1 rounded-md bg-[#087f70] py-3 text-xs font-semibold text-white transition hover:bg-[#06695d] cursor-pointer">Open patient record</button>
             </div>
         </div>
       </aside>
