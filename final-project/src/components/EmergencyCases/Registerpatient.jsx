@@ -3,10 +3,11 @@ import { useForm } from "react-hook-form";
 import axios from "axios";
 import { BEDS_URL, PATIENTS_URL, STAFF_URL } from "../../data/API";
 import { X } from "lucide-react";
+import toast from "react-hot-toast";
 
 export default function RegisterPatient({ onClose, onSuccess }) {
     const [beds, setBeds] = useState([]);
-    const [doctor, setDoctors] = useState([]);
+    const [doctors, setDoctors] = useState([]);
     const [apiError, setApiError] = useState("");
 
     const {
@@ -28,15 +29,36 @@ export default function RegisterPatient({ onClose, onSuccess }) {
         bedNumber: "",
     },
     });
-    
-    async function addNewPatient(formData){
+
+    async function addNewPatient(formData) {
         try {
-            await axios.post(PATIENTS_URL, formData)
+            setApiError("");
+            const { data } = await axios.get(BEDS_URL);
+            const bed = data.find((b) => b.bedNumber === formData.bedNumber);
+
+            if (!bed || bed.status !== "Available") {
+                setBeds(data);
+                setApiError("This bed is no longer available, please choose another one");
+                return;
+            }
+
+            await axios.post(PATIENTS_URL, formData);
+            try {
+                await axios.put(`${BEDS_URL}/${bed.id}`, {
+                    ...bed,
+                    status: "Occupied",
+                    patientName: formData.patientName,
+                });
+            } catch (bedError) {
+                toast.error("Patient registered, but failed to update bed");
+            }
             await onSuccess();
             onClose();
+            toast.success("Patient added successfully");
         } catch (error) {
             console.log(error);
-            setApiError(error.response?.data?.message)
+            setApiError(error.response?.data?.message || "Failed to add patient");
+            toast.error("Failed to add patient");
         }
     }
 
@@ -48,7 +70,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
             setBeds(response.data);
         } catch (error) {
             console.log(error);
-            setApiError(error.response?.data?.message)
+            setApiError(error.response?.data?.message || "Failed to load beds")
         }
     }
     async function getDoctors(){
@@ -57,7 +79,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
             setDoctors(response.data);
         } catch (error) {
             console.log(error);
-            setApiError(error.response?.data?.message)
+            setApiError(error.response?.data?.message || "Failed to load doctors")
         }
     }
     useEffect(() => {
@@ -66,7 +88,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
     }, []);
 
     const availableBeds = beds.filter((bed) =>bed.status === "Available" &&(!selectedDepartment || bed.department === selectedDepartment));
-    const availableDoctors = doctor.filter((doctor) =>doctor.role === "Doctor" &&(!selectedDepartment ||doctor.department === selectedDepartment));
+    const availableDoctors = doctors.filter((doctor) =>doctor.role === "Doctor" &&(!selectedDepartment ||doctor.department === selectedDepartment));
     
     const ErrorMessage = ({ name }) => {
         return errors[name] ? (
@@ -150,8 +172,8 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                         Priority
                         <select {...register("priority", {required: "Priority is required"})} className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10">
                             <option value="">Select priority</option>
-                            {["Critical", "High", "Medium", "Low"].map((item , index) => (
-                                <option key={index} value={item}>
+                            {["Critical", "High", "Medium", "Low"].map((item) => (
+                                <option key={item} value={item}>
                                 {item}
                                 </option>
                             ))}
@@ -178,6 +200,9 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                         })}
                         className="mt-1.5 w-full rounded-md border border-[#dce4eb] bg-white px-3 py-2 text-sm outline-none focus:border-teal">
                             <option value="">Select doctor</option>
+                            {availableDoctors.length === 0 && (
+                                <option value="" disabled>No doctors available</option>
+                            )}
                             {availableDoctors.map((doctor) => (
                                 <option key={doctor.name} value={doctor.name}>
                                 {doctor.name}
@@ -190,7 +215,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                         Status
                     <select {...register("status" , {required: "status is required"})} className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10">
                             <option value="">Select status</option>
-                            {["Waiting", "In Treatment", "Observation", "Discharged"].map((item) => (
+                            {["Waiting", "In Treatment", "Observation"].map((item) => (
                                 <option key={item} value={item}>
                                 {item}
                                 </option>
@@ -215,8 +240,10 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                                 required: "Please select a bed",
                             })}
                             className="mt-1.5 w-full rounded-md border  border-[#dce4eb] bg-white px-3 py-2 text-sm outline-none focus:border-teal">
-                            
                             <option value="">Select bed</option>
+                            {availableBeds.length === 0 && (
+                                <option value="" disabled>No beds available</option>
+                            )}
                             {availableBeds.map((bed) => (
                                 <option key={bed.id} value={bed.bedNumber}>
                                     {bed.bedNumber} - Room {bed.roomNumber} ({bed.department})

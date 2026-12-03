@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import {Search,Plus,MoreHorizontal,ChevronLeft,ChevronRight,AlertCircle,ListFilter,Dot,} from "lucide-react";
 import PatientDetails from "../PatientDetails/PatientDetails";
-import { PATIENTS_URL } from "../../data/API";
+import { BEDS_URL, PATIENTS_URL } from "../../data/API";
 import RegisterPatient from "./Registerpatient";
+import toast from "react-hot-toast";
 
 const PAGE_SIZE = 6;
 
@@ -34,6 +35,7 @@ const statusStyles = {
   "In Treatment": "bg-blue-50 text-blue-700",
   "Waiting": "bg-amber-50 text-amber-700",
   "Discharged": "bg-emerald-50 text-emerald-700",
+  "Observation": "bg-purple-50 text-purple-700",
 };
 
 function getInitials(name = "") {
@@ -92,11 +94,47 @@ export default function EmergencyCasesSection() {
   const [priority, setPriority] = useState("all");
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
+  
 
+  async function releaseBed(bedNumber) {
+    if (!bedNumber) return;
+    const { data } = await axios.get(BEDS_URL);
+    const bed = data.find((b) => b.bedNumber === bedNumber);
+    if (bed) {
+        await axios.put(`${BEDS_URL}/${bed.id}`, {...bed,status: "Available",patientName: ""});
+    }
+}
+  async function deletePatient(id) {
+    try {
+      const patient = patients.find((item) => item.id === id);
+      await axios.delete(`${PATIENTS_URL}/${id}`);
+      await releaseBed(patient?.bedNumber);
+      setSelectedPatient(null);
+      toast.success("Patient deleted successfully");
+      await getPatients();
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to delete patient");
+    }
+  }
+  async function updatePatientStatus(id, newStatus) {
+    try {
+      const patient = patients.find((item) => item.id === id);
+      await axios.put(`${PATIENTS_URL}/${id}`, { status: newStatus });
+      if (newStatus === "Discharged") await releaseBed(patient?.bedNumber);
+      await getPatients();
+      setSelectedPatient(null);
+      toast.success("Patient status updated successfully");
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to update patient status");
+    }
+}
   async function getPatients() {
     try {
       let response = await axios.get(PATIENTS_URL);
       setPatients(response.data);
+      setError("");
     } catch (error) {
       console.log(error);
       setError("Failed to fetch emergency cases");
@@ -135,9 +173,12 @@ export default function EmergencyCasesSection() {
     startIndex,
     startIndex + PAGE_SIZE,
   );
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
 
   // average waiting time
-  const waitingPatients = patients.filter((patient) => patient.status === "Waiting",);
+  const waitingPatients = patients.filter((patient) => patient.status === "Waiting");
   const averageWaitTime = waitingPatients.length
     ? Math.round(
         waitingPatients.reduce((total, patient) => {
@@ -187,13 +228,11 @@ export default function EmergencyCasesSection() {
             <div>
               <p className="text-sm font-bold text-white">
                 {
-                  patients.filter((patient) => patient.priority === "Critical").length
+                  patients.filter((patient) => patient.priority === "Critical" && patient.status !== "Discharged").length
                 }{" "}
                 critical patients
               </p>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Require immediate attention
-              </p>
+              <p className="mt-0.5 text-xs text-slate-400">Require immediate attention</p>
             </div>
           </div>
           <div className="flex flex-1 items-center justify-center gap-2.5 px-3 py-3.5 self-stretch border-r border-white/10 h-20">
@@ -208,21 +247,15 @@ export default function EmergencyCasesSection() {
           </div>
           <div className="flex flex-1 items-center justify-center gap-2.5 px-3 py-3.5 self-stretch border-r border-white/10 h-20">
             <span className="text-xl font-bold leading-none text-white">
-              {averageWaitTime < 60
-                ? `${averageWaitTime}m`
-                : `${Math.floor(averageWaitTime / 60)}h`}
+              {averageWaitTime < 60 ? `${averageWaitTime}m` : `${Math.floor(averageWaitTime / 60)}h`}
             </span>
-            <span className="whitespace-nowrap text-xs text-slate-400">
-              Avg. wait time
-            </span>
+            <span className="whitespace-nowrap text-xs text-slate-400">Avg. wait time</span>
           </div>
           <div className="flex flex-1 items-center justify-center gap-2.5 px-3 py-3.5 h-20">
             <span className="text-xl font-bold leading-none text-white">
               {treatedToday}
             </span>
-            <span className="whitespace-nowrap text-xs text-slate-400">
-              Treated today
-            </span>
+            <span className="whitespace-nowrap text-xs text-slate-400">Treated today</span>
           </div>
         </div>
       </div>
@@ -265,8 +298,8 @@ export default function EmergencyCasesSection() {
           <table className="w-full min-w-240 border-collapse text-left">
             <thead>
               <tr className="h-10 border-b border-line bg-[#fafbfd]">
-                {["PRIORITY","PATIENT","ARRIVAL","CONDITION","ASSIGNED DOCTOR","STATUS","WAITING","",].map((heading, index) => (
-                  <th key={index} className="px-4 text-xs font-semibold tracking-[0.04em] text-[#7b899b]" >
+                {["PRIORITY","PATIENT","ARRIVAL","CONDITION","ASSIGNED DOCTOR","STATUS","WAITING","",].map((heading) => (
+                  <th key={heading} className="px-4 text-xs font-semibold tracking-[0.04em] text-[#7b899b]" >
                     {heading}
                   </th>
                 ))}
@@ -297,13 +330,12 @@ export default function EmergencyCasesSection() {
                     <td className="px-4">
                       <span className={`inline-flex min-w-9 items-center justify-center gap-1 rounded px-2 py-1.5 text-xs font-bold ${priorityInfo[patient.priority]?.style || "bg-slate-100 text-slate-500"}`} >
                         <span className="h-1 w-1 rounded-full bg-current" />
-                        {priorityInfo[patient.priority]?.label ||
-                          patient.priority}
+                        {priorityInfo[patient.priority]?.label ||patient.priority}
                       </span>
                     </td>
                     <td className="px-4">
                       <div className="flex items-center gap-2.5">
-                        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${priorityInfo[patient.priority]?.avatar}`} >
+                        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${priorityInfo[patient.priority]?.avatar || "bg-slate-500"}`} >
                           {getInitials(patient.patientName)}
                         </div>
                         <div className="min-w-0">
@@ -353,7 +385,7 @@ export default function EmergencyCasesSection() {
                       </span>
                     </td>
                     <td className="px-4">
-                      <span className={`whitespace-nowrap text-xs font-semibold ${getWaitingTime(patient.arrivalTime).includes("min") && Number.parseInt(getWaitingTime(patient.arrivalTime)) < 15 ? "text-red-500" : "text-[#526176]"}`} >
+                      <span className={`whitespace-nowrap text-xs font-semibold ${patient.status === "Waiting" && ((Date.now() - new Date(patient.arrivalTime)) / 60000) > 30 ? "text-red-500" : "text-[#526176]"}`}>                        
                         {getWaitingTime(patient.arrivalTime)}
                       </span>
                     </td>
@@ -388,12 +420,7 @@ export default function EmergencyCasesSection() {
               Previous
             </button>
             {Array.from({ length: totalPages }, (_, index) => index + 1)
-              .filter(
-                (number) =>
-                  number === 1 ||
-                  number === totalPages ||
-                  Math.abs(number - page) <= 1,
-              )
+              .filter( (number) =>   number === 1 ||   number === totalPages ||   Math.abs(number - page) <= 1,)
               .map((number, index, array) => (
                 <span key={number} className="flex items-center gap-1">
                   {index > 0 && array[index - 1] !== number - 1 && (
@@ -411,7 +438,7 @@ export default function EmergencyCasesSection() {
           </div>
         </div>
       </div>
-      <PatientDetails patient={selectedPatient} onClose={() => setSelectedPatient(null)} />
+      <PatientDetails patient={selectedPatient} onClose={() => setSelectedPatient(null)} onDelete={deletePatient} onUpdateStatus={updatePatientStatus} />
       {addPatient && (
         <RegisterPatient onClose={() => setAddPatient(false)} onSuccess={getPatients}/>
       )}
