@@ -4,7 +4,6 @@ import BedManagement from "./pages/BedManagement";
 import EmergencyCases from "./pages/EmergencyCases";
 import MedicalStaff from "./pages/MedicalStaff";
 import Analytics from "./pages/Analytics";
-import Settings from "./pages/Settings";
 import Layout from "./layout";
 import { Toaster } from "react-hot-toast";
 
@@ -19,7 +18,6 @@ const router = createBrowserRouter([
       { path: "cases", element: <EmergencyCases /> },
       { path: "staff", element: <MedicalStaff /> },
       { path: "analytics", element: <Analytics /> },
-      { path: "settings", element: <Settings /> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
   },
