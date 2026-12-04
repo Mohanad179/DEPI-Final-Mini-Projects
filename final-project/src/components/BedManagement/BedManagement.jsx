@@ -25,12 +25,6 @@ export default function BedManagementSection() {
   const [status, setStatus] = useState("All");
   const [selectedBed, setselectedBed] = useState(null);
 
-  const total = stats?.totalHospitalBeds;
-  const occupiedRatio = ratio(stats?.occupiedBeds, total);
-  const otherRatio = ratio(stats?.otherBeds, total);
-
-  const occupiedPercent = stats ? (occupiedRatio * 100).toFixed(1) + "%" : "";
-  const otherPercent = stats ? (otherRatio * 100).toFixed(1) + "%" : "";
   let [data, setData] = useState([]);
   async function getStats() {
     try {
