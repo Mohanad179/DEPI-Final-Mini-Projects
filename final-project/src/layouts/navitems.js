@@ -7,5 +7,4 @@ export const navItems = [
   { to: "/cases", label: "Emergency Cases", short: "Cases", icon: HeartPulse },
   { to: "/staff", label: "Medical Staff", short: "Staff", icon: Users },
   { to: "/analytics", label: "Analytics & Reports", short: "Reports", icon: ChartLine },
-  { to: "/settings", label: "Settings", short: "Settings", icon: Settings },
 ];

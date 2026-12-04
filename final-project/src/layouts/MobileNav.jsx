@@ -2,9 +2,6 @@ import { NavLink, Link } from "react-router-dom";
 import { Hospital, ChevronDown, Bell } from "lucide-react";
 import { navItems } from "./navitems";
 
-// The settings tab does not appear in the mobile nav, so we filter it and don't include it.
-const tabs = navItems.filter((item) => item.to !== "/settings");
-
 export default function MobileNav() {
   return (
     <header className="sticky top-0 z-10 lg:hidden">
@@ -33,7 +30,7 @@ export default function MobileNav() {
       </div>
 
       <nav className="flex overflow-x-auto border-b border-line bg-white">
-        {tabs.map(({ to, label, short, end }) => (
+        {navItems.map(({ to, label, short, end }) => (
           <NavLink
             key={to}
             to={to}

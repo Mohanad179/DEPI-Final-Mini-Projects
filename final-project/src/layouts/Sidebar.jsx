@@ -50,7 +50,7 @@ export default function Sidebar() {
           </a>
         </div>
 
-        <Link to={"/settings"} className="flex items-center gap-2 border-t border-white/10 px-1 pt-3">
+        <Link to={"/#"} className="flex items-center gap-2 border-t border-white/10 px-1 pt-3">
           <div className="grid size-9 place-items-center rounded-full bg-white/15 text-xs font-semibold">
             A
           </div>
