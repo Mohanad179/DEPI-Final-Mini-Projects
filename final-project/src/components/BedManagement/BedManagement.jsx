@@ -1,17 +1,12 @@
 import axios from "axios";
-import {
-  Activity,
-  Dot,
-  Plus,
-  SlidersHorizontal,
-   Wrench 
-} from "lucide-react";
+import {Activity,Dot,Plus,SlidersHorizontal, Wrench } from "lucide-react";
 import { useState, useEffect } from "react";
 import DataCard from "../DataCard/DataCard";
 import MiniBars from "../MiniBars/MiniBars";
 import BedCard, { styles } from "./BedCard";
-import { BEDS_URL, STATS_URL } from "../../data/API";
+import { BEDS_URL, PATIENTS_URL, STATS_URL } from "../../data/API";
 import BedModal from "./BedModal";
+import toast from "react-hot-toast";
 
 const DEPARTMENTS = ["ICU", "Emergency", "General"];
 const STATUSES = ["Available", "Occupied", "Reserved", "Maintenance"];
@@ -50,6 +45,44 @@ export default function BedManagementSection() {
     getBeds();
   }, []);
 
+  async function releaseBed(bedNumber) {
+    if (!bedNumber) return;
+    const { data } = await axios.get(BEDS_URL);
+    const bed = data.find((item) => item.bedNumber === bedNumber);
+    if (bed) {
+      await axios.put(`${BEDS_URL}/${bed.id}`, {
+        ...bed,
+        status: "Available",
+        patientName: "",
+      });
+    }
+  }
+  async function deletePatient(id, bedNumber) {
+    try {
+      await axios.delete(`${PATIENTS_URL}/${id}`);
+      await releaseBed(bedNumber);
+      toast.success("Patient deleted successfully");
+      await getBeds();
+      setselectedBed(null);
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to delete patient");
+    }
+  }
+  async function updatePatientStatus(id, newStatus, bedNumber) {
+    try {
+      await axios.put(`${PATIENTS_URL}/${id}`, {status: newStatus,});
+      if (newStatus === "Discharged") {
+        await releaseBed(bedNumber);
+      }
+      toast.success("Patient status updated successfully");
+      await getBeds();
+      setselectedBed(null);
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to update patient status");
+    }
+  }
   // first bed in a room = A, second = B
   const count = {};
   const lettered = beds.map((bed) => {
@@ -221,12 +254,7 @@ export default function BedManagementSection() {
       </div>
 
       {selectedBed && (
-        <BedModal
-          bed={selectedBed}
-          onClose={() => {
-            setselectedBed(null);
-          }}
-        />
+        <BedModal bed={selectedBed} onClose={() => setselectedBed(null)} onDelete={deletePatient} onUpdateStatus={updatePatientStatus}/>
       )}
     </>
   );

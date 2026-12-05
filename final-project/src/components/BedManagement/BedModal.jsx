@@ -12,7 +12,7 @@ function normalize(value) {
     .replace(/[^a-z0-9]/g, "");
 }
 
-export default function BedModal({ bed, onClose }) {
+export default function BedModal({ bed, onClose, onDelete,onUpdateStatus}) {
   const [patientRecord, setPatientRecord] = useState(null);
   const [isLoadingRecord, setIsLoadingRecord] = useState(false);
   const [recordError, setRecordError] = useState("");
@@ -31,7 +31,8 @@ export default function BedModal({ bed, onClose }) {
       const response = await axios.get(PATIENTS_URL);
       const record = response.data.find(
         (patient) =>
-          normalize(patient.patientName) === normalize(bed.patientName),
+          patient.bedNumber === bed.bedNumber ||
+          normalize(patient.patientName) === normalize(bed.patientName)
       );
 
       if (!record) {
@@ -47,7 +48,13 @@ export default function BedModal({ bed, onClose }) {
       setIsLoadingRecord(false);
     }
   }
+  async function handleDeletePatient(id) {
+    await onDelete(id, patientRecord?.bedNumber);
+  }
 
+  async function handleUpdateStatus(id, newStatus) {
+    await onUpdateStatus( id, newStatus, patientRecord?.bedNumber);
+  }
   return (
     <>
       <div
@@ -130,6 +137,8 @@ export default function BedModal({ bed, onClose }) {
       <PatientDetails
         patient={patientRecord}
         onClose={() => setPatientRecord(null)}
+        onDelete={handleDeletePatient}
+        onUpdateStatus={handleUpdateStatus}
       />
     </>
   );
