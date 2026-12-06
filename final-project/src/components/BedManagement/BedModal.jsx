@@ -152,7 +152,7 @@ export default function BedModal({
             <button
               onClick={onClose}
               aria-label="Close bed details"
-              className="cursor-pointer rounded-lg border border-gray-200 p-2 text-slate-700 hover:bg-gray-50"
+              className="cursor-pointer rounded-lg border border-gray-200 p-2 text-slate-700 transition-colors duration-150 ease-out hover:bg-gray-50"
             >
               <X size={18} />
             </button>
@@ -193,7 +193,7 @@ export default function BedModal({
               <button
                 onClick={viewPatientRecord}
                 disabled={isLoadingRecord}
-                className="mt-auto rounded-xl bg-teal-700 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-wait disabled:opacity-70"
+                className="mt-auto cursor-pointer rounded-xl bg-teal-700 py-3 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-teal-800 disabled:cursor-wait disabled:opacity-70"
               >
                 {isLoadingRecord ? "Loading record..." : "View Patient Record"}
               </button>
@@ -216,7 +216,7 @@ export default function BedModal({
                   setDoctorsError("");
                   setMode("Occupied");
                 }}
-                className="flex-1 rounded-xl bg-teal-700 py-3 text-sm font-semibold text-white hover:bg-teal-800"
+                className="flex-1 cursor-pointer rounded-xl bg-teal-700 py-3 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-teal-800"
               >
                 Assign Patient
               </button>
@@ -226,7 +226,7 @@ export default function BedModal({
                   setDoctorsError("");
                   setMode("Reserved");
                 }}
-                className="flex-1 rounded-xl border border-teal-700 py-3 text-sm font-semibold text-teal-700 hover:bg-teal-50"
+                className="flex-1 cursor-pointer rounded-xl border border-teal-700 py-3 text-sm font-semibold text-teal-700 transition-colors duration-150 ease-out hover:bg-teal-50"
               >
                 Reserve
               </button>
@@ -344,14 +344,14 @@ export default function BedModal({
                 <button
                   type="button"
                   onClick={cancelForm}
-                  className="flex-1 rounded-xl border border-gray-200 py-3 text-sm"
+                  className="flex-1 cursor-pointer rounded-xl border border-gray-200 py-3 text-sm transition-colors duration-150 ease-out hover:bg-gray-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 rounded-xl bg-teal-700 py-3 text-sm font-semibold text-white disabled:opacity-70"
+                  className="flex-1 cursor-pointer rounded-xl bg-teal-700 py-3 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {isSubmitting
                     ? "Saving..."

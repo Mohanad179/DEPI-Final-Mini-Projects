@@ -135,7 +135,9 @@ export default function BedManagementSection() {
     let created;
     try {
       const { data: latestBeds } = await axios.get(BEDS_URL);
-      const latestBed = latestBeds.find((item) => item.id === bed.id);
+      const latestBed = latestBeds.find(
+        (item) => String(item.id) === String(bed.id),
+      );
       if (!latestBed || latestBed.status !== "Available") {
         toast.error("This bed is no longer available");
         await getBeds();
@@ -145,6 +147,8 @@ export default function BedManagementSection() {
 
       const { data } = await axios.post(PATIENTS_URL, {
         ...form,
+        patientName: form.patientName.trim(),
+        condition: form.condition.trim(),
         age: Number(form.age),
         department: bed.department,
         bedNumber: bed.bedNumber,
@@ -152,7 +156,8 @@ export default function BedManagementSection() {
         arrivalTime: new Date().toISOString(),
       });
       created = data;
-      await axios.patch(`${BEDS_URL}/${bed.id}`, {
+      await axios.put(`${BEDS_URL}/${latestBed.id}`, {
+        ...latestBed,
         status,
         patientName: form.patientName,
       });
@@ -167,7 +172,12 @@ export default function BedManagementSection() {
       console.log(error);
       if (created)
         await axios.delete(`${PATIENTS_URL}/${created.id}`).catch(() => {});
-      toast.error("Failed to save");
+      const apiMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.message ||
+        "Failed to save";
+      toast.error(apiMessage);
       return false;
     }
   }
