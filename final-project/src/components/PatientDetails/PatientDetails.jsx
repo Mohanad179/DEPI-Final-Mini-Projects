@@ -39,25 +39,6 @@ export default function PatientDetails({patient,onClose, onDelete= () => {},onUp
             </div>
             <div className="space-y-5 p-5">
                 <section>
-                    <div className="grid grid-cols-3 gap-2">
-                        <div className="rounded-lg bg-[#f5f8fa] p-2.5">
-                            <span className="mb-2 flex items-center gap-1 text-xs text-[#8190a2]">Heart rate</span>
-                            <p className="text-sm font-bold text-[#263950]">104 bpm</p>
-                            <span className="text-xs text-danger">High</span>
-                        </div>
-                        <div className="rounded-lg bg-[#f5f8fa] p-2.5">
-                            <span className="mb-2 flex items-center gap-1 text-xs text-[#8190a2]">Blood pressure</span>
-                            <p className="text-sm font-bold text-[#263950]">148/92</p>
-                            <span className="text-xs text-danger">High</span>
-                        </div>
-                        <div className="rounded-lg bg-[#f5f8fa] p-2.5">
-                            <span className="mb-2 flex items-center gap-1 text-xs text-[#8190a2]">SpO₂</span>
-                            <p className="text-sm font-bold text-[#263950]">96 %</p>
-                            <span className="text-xs text-success">Normal</span>
-                        </div>
-                    </div>
-                </section>
-                <section>
                     <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#8190a2]">Case Overview</h3>
                     <div className="grid grid-cols-2 gap-2">
                         <DetailCard label="Condition" value={patient.condition}/>
@@ -77,30 +58,18 @@ export default function PatientDetails({patient,onClose, onDelete= () => {},onUp
                                     </div>
                                     <p className="text-xs text-[#91a0b1]"> {formatArrival(patient.arrivalTime)} </p>
                                     <div>
-                                        <p className="text-xs font-semibold text-[#263950]">Moved to treatment</p>
-                                        <p className="mt-0.5 text-[11px] text-[#91a0b1]">Room 304 · {patient.bedNumber}</p>
+                                        <p className="text-xs font-semibold text-[#263950]">Bed assigned</p>
+                                        <p className="mt-0.5 text-[11px] text-[#91a0b1]">Bed {patient.bedNumber}</p>
                                     </div>
                                 </div>
                                 <div className="flex gap-4">
                                     <div className="flex flex-col items-center">
                                         <CircleDot size={15} className="text-success"/>
-                                        <span className="min-h-9 w-px flex-1 bg-[#18a999]" />
                                     </div>
                                     <p className="text-xs text-[#91a0b1]"> {formatArrival(patient.arrivalTime)} </p>
                                     <div>
-                                        <p className="text-xs font-semibold text-[#263950]">Emergency entrance</p>
-                                        <p className="mt-0.5 text-[11px] text-[#91a0b1]">Priority updated to P1</p>
-                                    </div>
-                                </div>
-                                <div className="flex gap-4">
-                                    <div className="flex flex-col items-center">
-                                        <CircleDot size={15} className="text-success"/>
-                                        <span className="min-h-9 w-px flex-1 bg-[#18a999]" />
-                                    </div>
-                                    <p className="text-xs text-[#91a0b1]"> {formatArrival(patient.arrivalTime)} </p>
-                                    <div className="pb-4">
                                         <p className="text-xs font-semibold text-[#263950]">Patient registered</p>
-                                        <p className="mt-0.5 text-[11px] text-[#91a0b1]">Emergency entrance</p>
+                                        <p className="mt-0.5 text-[11px] text-[#91a0b1]">Arrival recorded</p>
                                     </div>
                                 </div>
                             </div>
