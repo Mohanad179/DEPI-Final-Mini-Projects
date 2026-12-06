@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { Hospital, ShieldCheck, ArrowUpRight} from "lucide-react";
 import { navItems } from "./navitems";
 
@@ -50,7 +50,7 @@ export default function Sidebar() {
           </a>
         </div>
 
-        <Link to={"/settings"} className="flex items-center gap-2 border-t border-white/10 px-1 pt-3">
+        <div className="flex items-center gap-2 border-t border-white/10 px-1 pt-3">
           <div className="grid size-9 place-items-center rounded-full bg-white/15 text-xs font-semibold">
             A
           </div>
@@ -58,7 +58,7 @@ export default function Sidebar() {
             <p className="text-sm font-medium">Admin</p>
             <p className="text-xs text-white/50">Hospital administrator</p>
           </div>
-        </Link>
+        </div>
       </div>
     </aside>
   );
