@@ -22,6 +22,7 @@ export default function BedModal({
 }) {
   const [patientRecord, setPatientRecord] = useState(null);
   const [isLoadingRecord, setIsLoadingRecord] = useState(false);
+  const [isDeletingPatient, setIsDeletingPatient] = useState(false);
   const [recordError, setRecordError] = useState("");
   const [doctors, setDoctors] = useState([]);
   const [doctorsLoading, setDoctorsLoading] = useState(false);
@@ -90,24 +91,27 @@ export default function BedModal({
     return () => document.removeEventListener("keydown", handleEscape);
   }, [onClose]);
 
+  async function findPatientRecord() {
+    const response = await axios.get(PATIENTS_URL);
+    return (
+      response.data.find((patient) => patient.bedNumber === bed.bedNumber) ??
+      response.data.find(
+        (patient) =>
+          normalize(patient.patientName) === normalize(bed.patientName),
+      )
+    );
+  }
+
   async function viewPatientRecord() {
     setIsLoadingRecord(true);
     setRecordError("");
 
     try {
-      const response = await axios.get(PATIENTS_URL);
-      const record =
-        response.data.find((patient) => patient.bedNumber === bed.bedNumber) ??
-        response.data.find(
-          (patient) =>
-            normalize(patient.patientName) === normalize(bed.patientName),
-        );
-
+      const record = await findPatientRecord();
       if (!record) {
         setRecordError(`No record found for ${bed.patientName}`);
         return;
       }
-
       setPatientRecord(record);
     } catch (error) {
       console.error("Failed to fetch patient record:", error);
@@ -116,8 +120,22 @@ export default function BedModal({
       setIsLoadingRecord(false);
     }
   }
-  async function handleDeletePatient(id) {
-    await onDelete(id, patientRecord?.bedNumber);
+
+  async function handleDeletePatient() {
+    if (!window.confirm("Are you sure you want to delete this patient?")) {
+      return;
+    }
+
+    setIsDeletingPatient(true);
+    try {
+      const record = patientRecord ?? (await findPatientRecord());
+      await onDelete(record?.id, bed.bedNumber);
+    } catch (error) {
+      console.error("Failed to find patient record for deletion:", error);
+      setRecordError("Failed to load patient record");
+    } finally {
+      setIsDeletingPatient(false);
+    }
   }
 
   async function handleUpdateStatus(id, newStatus) {
@@ -190,13 +208,22 @@ export default function BedModal({
 
           {bed.patientName && (
             <>
-              <button
-                onClick={viewPatientRecord}
-                disabled={isLoadingRecord}
-                className="mt-auto cursor-pointer rounded-xl bg-teal-700 py-3 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-teal-800 disabled:cursor-wait disabled:opacity-70"
-              >
-                {isLoadingRecord ? "Loading record..." : "View Patient Record"}
-              </button>
+              <div className="mt-auto flex gap-3">
+                <button
+                  onClick={viewPatientRecord}
+                  disabled={isLoadingRecord}
+                  className="flex-1 cursor-pointer rounded-xl bg-teal-700 py-3 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-teal-800 disabled:cursor-wait disabled:opacity-70"
+                >
+                  {isLoadingRecord ? "Loading record..." : "View Patient Record"}
+                </button>
+                <button
+                  onClick={handleDeletePatient}
+                  disabled={isDeletingPatient}
+                  className="flex-1 cursor-pointer rounded-xl border border-red-200 py-3 text-sm font-semibold text-red-600 transition-colors duration-150 ease-out hover:bg-red-50 disabled:cursor-wait disabled:opacity-70"
+                >
+                  {isDeletingPatient ? "Deleting..." : "Delete Patient"}
+                </button>
+              </div>
               {recordError && (
                 <p
                   role="alert"
@@ -367,8 +394,8 @@ export default function BedModal({
       <PatientDetails
         patient={patientRecord}
         onClose={() => setPatientRecord(null)}
-        onDelete={handleDeletePatient}
         onUpdateStatus={handleUpdateStatus}
+        showDelete={false}
       />
     </>
   );

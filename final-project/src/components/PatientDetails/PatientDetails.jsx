@@ -12,7 +12,7 @@ function DetailCard({ label, value }) {
     );
 }
 
-export default function PatientDetails({patient,onClose, onDelete= () => {},onUpdateStatus= () => {} }) {
+export default function PatientDetails({patient,onClose, onDelete= () => {},onUpdateStatus= () => {}, showDelete = true }) {
     const [showStatus, setShowStatus] = useState(false);
     if (!patient) return null;
 
@@ -76,7 +76,7 @@ export default function PatientDetails({patient,onClose, onDelete= () => {},onUp
                     </div>
                 </section>
                 <div className="flex gap-2 border-t border-[#e9eef3] pt-4">
-                    <button onClick={() => {if (window.confirm("Are you sure you want to delete this patient?")) {onDelete(patient.id);}}} className="flex-1 cursor-pointer rounded-md border border-[#dce4eb] bg-transparent py-3 text-xs font-semibold text-[#526176] transition-colors duration-150 ease-out hover:border-red-500 hover:bg-red-500 hover:text-white" > Delete Patient </button>
+                    {showDelete && <button onClick={() => {if (window.confirm("Are you sure you want to delete this patient?")) {onDelete(patient.id);}}} className="flex-1 cursor-pointer rounded-md border border-[#dce4eb] bg-transparent py-3 text-xs font-semibold text-[#526176] transition-colors duration-150 ease-out hover:border-red-500 hover:bg-red-500 hover:text-white" > Delete Patient </button>}
                     <button onClick={() => setShowStatus(!showStatus)} className="flex-1 cursor-pointer rounded-md bg-[#087f70] py-3 text-xs font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#06695d]" > Update Status</button>
                 </div>
                 {showStatus && (

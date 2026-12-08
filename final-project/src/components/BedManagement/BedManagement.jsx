@@ -96,7 +96,9 @@ export default function BedManagementSection() {
   }
   async function deletePatient(id, bedNumber) {
     try {
-      await axios.delete(`${PATIENTS_URL}/${id}`);
+      if (id) {
+        await axios.delete(`${PATIENTS_URL}/${id}`);
+      }
       await releaseBed(bedNumber);
       toast.success("Patient deleted successfully");
       await getBeds();
