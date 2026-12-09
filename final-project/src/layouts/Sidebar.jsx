@@ -1,8 +1,19 @@
-import { NavLink } from "react-router-dom";
-import { Hospital, ShieldCheck, ArrowUpRight} from "lucide-react";
+import { useContext } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { Hospital, ShieldCheck, ArrowUpRight, LogOut } from "lucide-react";
 import { navItems } from "./navitems";
+import { authContext } from "../components/AuthContext/AuthContext";
 
 export default function Sidebar() {
+  const { setToken } = useContext(authContext);
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    setToken(null);
+    navigate("/login");
+  }
+
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-navy text-white lg:flex">
       <div className="flex h-16 items-center gap-2 px-5">
@@ -59,6 +70,14 @@ export default function Sidebar() {
             <p className="text-xs text-white/50">Hospital administrator</p>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white"
+        >
+          <LogOut size={18} />
+          <span>Logout</span>
+        </button>
       </div>
     </aside>
   );

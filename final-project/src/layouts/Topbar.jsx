@@ -12,13 +12,13 @@ export default function Topbar() {
       </span>
 
       <div className="ml-auto flex items-center gap-5">
-        <label className="flex h-10 w-60 items-center gap-2 rounded-lg bg-bg px-3 text-sm text-muted">
+        {/* <label className="flex h-10 w-60 items-center gap-2 rounded-lg bg-bg px-3 text-sm text-muted">
           <Search size={16} />
           <input
             className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted"
             placeholder="Search anything..."
           />
-        </label>
+        </label> */}
 
         <button className="relative" aria-label="Notifications">
           <Bell size={20} className="text-muted" />

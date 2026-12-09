@@ -1,8 +1,19 @@
-import { NavLink, Link } from "react-router-dom";
-import { Hospital, ChevronDown, Bell } from "lucide-react";
+import { NavLink, Link, useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { Hospital, ChevronDown, Bell, LogOut } from "lucide-react";
 import { navItems } from "./navitems";
+import { authContext } from "../components/AuthContext/AuthContext";
 
 export default function MobileNav() {
+  const { setToken } = useContext(authContext);
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    setToken(null);
+    navigate("/login");
+  }
+
   return (
     <header className="sticky top-0 z-10 lg:hidden">
       <div className="flex h-16 items-center justify-between bg-navy px-4 text-white md:h-16 md:px-6">
@@ -19,6 +30,15 @@ export default function MobileNav() {
           <button className="relative" aria-label="Notifications">
             <Bell size={20} className="text-white/70" />
             <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-danger" />
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            aria-label="Logout"
+            title="Logout"
+            className="text-white/70 hover:text-white"
+          >
+            <LogOut size={20} />
           </button>
           <Link
             to="/settings"
