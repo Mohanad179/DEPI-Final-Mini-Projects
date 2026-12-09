@@ -1,9 +1,10 @@
 import axios from "axios";
-import {Activity,Dot,Plus,SlidersHorizontal, Wrench } from "lucide-react";
+import { Activity, Dot, Plus, SlidersHorizontal, Wrench } from "lucide-react";
 import { useState, useEffect } from "react";
 import DataCard from "../DataCard/DataCard";
 import MiniBars from "../MiniBars/MiniBars";
-import BedCard, { styles } from "./BedCard";
+import BedCard from "./BedCard";
+import { styles } from "./bedStyles";
 import { BEDS_URL, PATIENTS_URL, STATS_URL } from "../../data/API";
 import BedModal from "./BedModal";
 import toast from "react-hot-toast";
@@ -19,15 +20,23 @@ export default function BedManagementSection() {
   const [department, setDepartment] = useState("All");
   const [status, setStatus] = useState("All");
   const [selectedBed, setselectedBed] = useState(null);
+  const [isBedsLoading, setIsBedsLoading] = useState(true);
+  const [isStatsLoading, setIsStatsLoading] = useState(true);
+  const [bedError, setBedError] = useState("");
+  const [statsError, setStatsError] = useState("");
+  const [data, setData] = useState([]);
 
-  let [data, setData] = useState([]);
   async function getStats() {
     try {
       let response = await axios.get(STATS_URL);
       setStats(response.data[0]);
       setData(response.data);
+      setStatsError("");
     } catch (error) {
       console.log(error);
+      setStatsError("Failed to load bed statistics");
+    } finally {
+      setIsStatsLoading(false);
     }
   }
 
@@ -35,18 +44,44 @@ export default function BedManagementSection() {
     try {
       let response = await axios.get(BEDS_URL);
       setBeds(response.data);
+      setBedError("");
     } catch (error) {
       console.log(error);
+      setBedError("Failed to load beds");
+    } finally {
+      setIsBedsLoading(false);
     }
   }
 
   useEffect(() => {
-    getStats();
-    getBeds();
+    let active = true;
+    Promise.all([axios.get(STATS_URL), axios.get(BEDS_URL)])
+      .then(([statsResponse, bedsResponse]) => {
+        if (!active) return;
+        setStats(statsResponse.data[0]);
+        setData(statsResponse.data);
+        setBeds(bedsResponse.data);
+        setStatsError("");
+        setBedError("");
+      })
+      .catch((error) => {
+        if (!active) return;
+        console.log(error);
+        setStatsError("Failed to load bed statistics");
+        setBedError("Failed to load beds");
+      })
+      .finally(() => {
+        if (!active) return;
+        setIsStatsLoading(false);
+        setIsBedsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function releaseBed(bedNumber) {
-    if (!bedNumber) return;
+    if (!bedNumber) return false;
     const { data } = await axios.get(BEDS_URL);
     const bed = data.find((item) => item.bedNumber === bedNumber);
     if (bed) {
@@ -55,14 +90,19 @@ export default function BedManagementSection() {
         status: "Available",
         patientName: "",
       });
+      return true;
     }
+    return false;
   }
   async function deletePatient(id, bedNumber) {
     try {
-      await axios.delete(`${PATIENTS_URL}/${id}`);
+      if (id) {
+        await axios.delete(`${PATIENTS_URL}/${id}`);
+      }
       await releaseBed(bedNumber);
       toast.success("Patient deleted successfully");
       await getBeds();
+      await getStats();
       setselectedBed(null);
     } catch (error) {
       console.log(error);
@@ -71,23 +111,87 @@ export default function BedManagementSection() {
   }
   async function updatePatientStatus(id, newStatus, bedNumber) {
     try {
-      await axios.put(`${PATIENTS_URL}/${id}`, {status: newStatus,});
+      await axios.put(`${PATIENTS_URL}/${id}`, { status: newStatus });
       if (newStatus === "Discharged") {
         await releaseBed(bedNumber);
+      } else if (bedNumber) {
+        const { data: latestBeds } = await axios.get(BEDS_URL);
+        const bed = latestBeds.find((item) => item.bedNumber === bedNumber);
+        if (bed?.status === "Reserved") {
+          await axios.patch(`${BEDS_URL}/${bed.id}`, {
+            status: "Occupied",
+          });
+        }
       }
       toast.success("Patient status updated successfully");
       await getBeds();
+      await getStats();
       setselectedBed(null);
     } catch (error) {
       console.log(error);
       toast.error("Failed to update patient status");
     }
   }
-  // first bed in a room = A, second = B
+
+  async function assignPatient(bed, status, form) {
+    let created;
+    try {
+      const { data: latestBeds } = await axios.get(BEDS_URL);
+      const latestBed = latestBeds.find(
+        (item) => String(item.id) === String(bed.id),
+      );
+      if (!latestBed || latestBed.status !== "Available") {
+        toast.error("This bed is no longer available");
+        await getBeds();
+        setselectedBed(null);
+        return false;
+      }
+
+      const { data } = await axios.post(PATIENTS_URL, {
+        ...form,
+        patientName: form.patientName.trim(),
+        condition: form.condition.trim(),
+        age: Number(form.age),
+        department: bed.department,
+        bedNumber: bed.bedNumber,
+        status,
+        arrivalTime: new Date().toISOString(),
+      });
+      created = data;
+      await axios.put(`${BEDS_URL}/${latestBed.id}`, {
+        ...latestBed,
+        status,
+        patientName: form.patientName,
+      });
+      toast.success(
+        status === "Occupied" ? "Patient assigned" : "Bed reserved",
+      );
+      await getBeds();
+      await getStats();
+      setselectedBed(null);
+      return true;
+    } catch (error) {
+      console.log(error);
+      if (created)
+        await axios.delete(`${PATIENTS_URL}/${created.id}`).catch(() => {});
+      const apiMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.message ||
+        "Failed to save";
+      toast.error(apiMessage);
+      return false;
+    }
+  }
+
+  // first bed in a room = A, second = B, third = C, etc.
   const count = {};
   const lettered = beds.map((bed) => {
     count[bed.roomNumber] = (count[bed.roomNumber] || 0) + 1;
-    return { ...bed, letter: count[bed.roomNumber] === 1 ? "A" : "B" };
+    return {
+      ...bed,
+      letter: String.fromCharCode(64 + count[bed.roomNumber]),
+    };
   });
 
   const filteredBeds = lettered.filter(
@@ -111,6 +215,21 @@ export default function BedManagementSection() {
           </div>
           <button
             type="button"
+            onClick={() => {
+              const availableBed = beds.find(
+                (bed) => bed.status === "Available",
+              );
+              if (availableBed) {
+                setselectedBed({
+                  ...availableBed,
+                  letter:
+                    lettered.find((bed) => bed.id === availableBed.id)
+                      ?.letter ?? availableBed.bedNumber,
+                });
+              } else {
+                toast.error("No available beds");
+              }
+            }}
             className="flex h-10 cursor-pointer items-center gap-2 rounded-md bg-[#087f70] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#06695d] active:scale-95"
           >
             <Plus size={16} strokeWidth={2.5} />
@@ -120,6 +239,16 @@ export default function BedManagementSection() {
 
         {/* stats cards */}
         <div className="mt-6 grid w-full grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+          {statsError && (
+            <p role="alert" className="col-span-full text-sm text-red-600">
+              {statsError}
+            </p>
+          )}
+          {isStatsLoading && (
+            <p className="col-span-full text-sm text-gray-500">
+              Loading statistics...
+            </p>
+          )}
           <div className="col-span-1 h-full min-w-0 md:col-span-2 xl:col-span-2">
             <DataCard stats={stats} />
           </div>
@@ -137,14 +266,16 @@ export default function BedManagementSection() {
                     Occupancy
                   </span>
                 </div>
-                <p className="text-gray-500 text-sm mt-5">
-                  Occupied Beds
-                </p>
+                <p className="text-gray-500 text-sm mt-5">Occupied Beds</p>
                 <div className="flex justify-between items-center mt-2">
                   <h2 className="text-3xl font-bold text-gray-800">
                     {item.occupiedBeds}
                   </h2>
-                  <MiniBars ratio={ratio(item.occupiedBeds, item.totalHospitalBeds)} on="bg-amber-300" off="bg-amber-100" />
+                  <MiniBars
+                    ratio={ratio(item.occupiedBeds, item.totalHospitalBeds)}
+                    on="bg-amber-300"
+                    off="bg-amber-100"
+                  />
                 </div>
                 <p className="text-xs text-gray-400 mt-3">
                   Currently occupied hospital beds
@@ -168,7 +299,11 @@ export default function BedManagementSection() {
                   <h2 className="text-3xl font-bold text-gray-800">
                     {item.otherBeds}
                   </h2>
-                  <MiniBars ratio={ratio(item.otherBeds, item.totalHospitalBeds)} on="bg-slate-300" off="bg-slate-100" />
+                  <MiniBars
+                    ratio={ratio(item.otherBeds, item.totalHospitalBeds)}
+                    on="bg-slate-300"
+                    off="bg-slate-100"
+                  />
                 </div>
                 <p className="text-xs text-gray-400 mt-3">
                   Reserved or under maintenance
@@ -176,7 +311,6 @@ export default function BedManagementSection() {
               </div>
             </div>
           ))}
-
         </div>
 
         {/* filters */}
@@ -239,22 +373,42 @@ export default function BedManagementSection() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
-            {filteredBeds.map((bed) => (
-              <BedCard
-                key={bed.bedNumber}
-                bed={bed}
-                onClick={() => {
-                  setselectedBed(bed);
-                }}
-              />
-            ))}
-          </div>
+          {bedError && (
+            <p role="alert" className="mb-4 text-sm text-red-600">
+              {bedError}
+            </p>
+          )}
+          {isBedsLoading ? (
+            <p className="text-sm text-gray-500">Loading beds...</p>
+          ) : filteredBeds.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-gray-200 py-10 text-center text-sm text-gray-500">
+              No beds match the selected filters
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
+              {filteredBeds.map((bed) => (
+                <BedCard
+                  key={bed.id ?? bed.bedNumber}
+                  bed={bed}
+                  onClick={() => {
+                    setselectedBed(bed);
+                  }}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
       {selectedBed && (
-        <BedModal bed={selectedBed} onClose={() => setselectedBed(null)} onDelete={deletePatient} onUpdateStatus={updatePatientStatus}/>
+        <BedModal
+          key={selectedBed.id ?? selectedBed.bedNumber}
+          bed={selectedBed}
+          onClose={() => setselectedBed(null)}
+          onDelete={deletePatient}
+          onUpdateStatus={updatePatientStatus}
+          onAssign={assignPatient}
+        />
       )}
     </>
   );

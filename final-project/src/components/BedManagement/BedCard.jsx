@@ -1,37 +1,20 @@
 import { BedDouble } from "lucide-react";
-
-export const styles = {
-  Available: {
-    top: "border-t-emerald-500",
-    card: "bg-white",
-    dot: "bg-emerald-500",
-    badge: "bg-emerald-50 text-emerald-700",
-  },
-  Occupied: {
-    top: "border-t-red-500",
-    card: "bg-red-50/40",
-    dot: "bg-red-500",
-    badge: "bg-red-50 text-red-600",
-  },
-  Reserved: {
-    top: "border-t-amber-500",
-    card: "bg-amber-50/40",
-    dot: "bg-amber-500",
-    badge: "bg-amber-50 text-amber-700",
-  },
-  Maintenance: {
-    top: "border-t-slate-400",
-    card: "bg-slate-50",
-    dot: "bg-slate-400",
-    badge: "bg-slate-100 text-slate-600",
-  },
-};
+import { styles } from "./bedStyles";
 
 export default function BedCard({ bed, onClick }) {
-  const s = styles[bed.status];
+  const s = styles[bed.status] ?? styles.Maintenance;
   return (
     <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+      aria-label={`Room ${bed.roomNumber}, Bed ${bed.letter}, ${bed.status}${bed.patientName ? `, patient ${bed.patientName}` : ""}`}
       className={`cursor-pointer rounded-xl border border-t-4 border-gray-200 p-4 transition duration-200 ease-out hover:scale-105 hover:shadow-lg ${s.top} ${s.card}`}
     >
       <div className="flex items-center justify-between text-[10px] uppercase tracking-wide text-gray-500">
