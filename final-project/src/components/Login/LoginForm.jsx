@@ -152,7 +152,6 @@ export default function LoginForm() {
 
       {/* Right: image (hidden below 900px) */}
       <aside className="relative hidden flex-1 overflow-hidden min-[900px]:flex">
-        {/* Place your image here */}
         <img
           src={image}
           alt=""
