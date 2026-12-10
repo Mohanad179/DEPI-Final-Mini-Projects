@@ -17,6 +17,7 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [keepSignedIn, setKeepSignedIn] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
+  const [submitError, setSubmitError] = useState("")
   const {setToken} = useContext(authContext);
   const {
     register,
@@ -30,13 +31,18 @@ export default function LoginForm() {
 
   async function onSubmit(values){
     setIsLoading(true)
+    setSubmitError("")
     try {
       
       const {data} = await axios.post(LOGIN_URL, values);
       setToken(data.token, keepSignedIn);
 
     } catch (error) {
-      console.log(error);
+      setSubmitError(
+        error.response
+          ? "Invalid email or password."
+          : "Unable to sign in. Please try again."
+      )
     } finally {
       setIsLoading(false)
     }
@@ -68,7 +74,7 @@ export default function LoginForm() {
             Sign in to access your hospital command center.
           </p>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
             {/* Email */}
             <div className="flex flex-col gap-2">
               <label htmlFor="email" className="text-sm font-medium text-ink">Work email</label>
@@ -122,6 +128,8 @@ export default function LoginForm() {
               />
               Keep me signed in on this device
             </label>
+
+            {submitError && <p className="text-sm text-danger" role="alert">{submitError}</p>}
 
             <button
               type="submit"
