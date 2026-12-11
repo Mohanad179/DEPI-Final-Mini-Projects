@@ -1,4 +1,4 @@
-import { NavLink, Link, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import { Hospital, ChevronDown, Bell, LogOut } from "lucide-react";
 import { navItems } from "./navitems";
