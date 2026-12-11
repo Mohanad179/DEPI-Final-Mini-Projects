@@ -5,7 +5,7 @@ import { navItems } from "./navitems";
 import { authContext } from "../components/AuthContext/AuthContext";
 
 export default function MobileNav() {
-  const { setToken } = useContext(authContext);
+  const { firstName ,setToken } = useContext(authContext);
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -40,12 +40,11 @@ export default function MobileNav() {
           >
             <LogOut size={20} />
           </button>
-          <Link
-            to="/settings"
+          <div
             className="grid size-9 place-items-center rounded-full bg-white/15 text-xs font-semibold"
           >
-            AM
-          </Link>
+            {firstName.trim().charAt(0)}
+          </div>
         </div>
       </div>
 

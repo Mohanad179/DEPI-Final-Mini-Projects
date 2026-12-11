@@ -18,7 +18,7 @@ export default function LoginForm() {
   const [keepSignedIn, setKeepSignedIn] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
   const [submitError, setSubmitError] = useState("")
-  const {setToken} = useContext(authContext);
+  const { setFirstName, setToken } = useContext(authContext)
   const {
     register,
     handleSubmit,
@@ -35,6 +35,9 @@ export default function LoginForm() {
     try {
       
       const {data} = await axios.post(LOGIN_URL, values);
+      const fullName = data.data.name;
+      const firstName = fullName.trim().split(/\s+/)[0];
+      setFirstName(firstName, keepSignedIn);
       setToken(data.token, keepSignedIn);
 
     } catch (error) {

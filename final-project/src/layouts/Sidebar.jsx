@@ -5,11 +5,10 @@ import { navItems } from "./navitems";
 import { authContext } from "../components/AuthContext/AuthContext";
 
 export default function Sidebar() {
-  const { setToken } = useContext(authContext);
+  const { firstName, setToken } = useContext(authContext);
   const navigate = useNavigate();
 
   function handleLogout() {
-    localStorage.removeItem("token");
     setToken(null);
     navigate("/login");
   }
@@ -63,10 +62,10 @@ export default function Sidebar() {
 
         <div className="flex items-center gap-2 border-t border-white/10 px-1 pt-3">
           <div className="grid size-9 place-items-center rounded-full bg-white/15 text-xs font-semibold">
-            A
+            {firstName.charAt(0).toUpperCase()}
           </div>
           <div className="flex-1 leading-tight">
-            <p className="text-sm font-medium">Admin</p>
+            <p className="text-sm font-medium">{firstName}</p>
             <p className="text-xs text-white/50">Hospital administrator</p>
           </div>
         </div>
