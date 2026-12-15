@@ -19,6 +19,17 @@ body {
   color: var(--color-ink);
 }
 
+button:not(:disabled),
+a[href],
+[role="button"],
+label,
+select,
+input[type="checkbox"],
+input[type="radio"],
+summary {
+  cursor: pointer;
+}
+
 .bed-modal-backdrop {
   animation: bed-modal-fade-in 200ms ease-out both;
 }

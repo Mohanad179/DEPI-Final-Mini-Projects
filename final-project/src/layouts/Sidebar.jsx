@@ -1,8 +1,18 @@
-import { NavLink } from "react-router-dom";
-import { Hospital, ShieldCheck, ArrowUpRight} from "lucide-react";
+import { useContext } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { Hospital, ShieldCheck, LogOut } from "lucide-react";
 import { navItems } from "./navitems";
+import { authContext } from "../components/AuthContext/auth-context";
 
 export default function Sidebar() {
+  const { firstName, setToken } = useContext(authContext);
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    setToken(null);
+    navigate("/login");
+  }
+
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-navy text-white lg:flex">
       <div className="flex h-16 items-center gap-2 px-5">
@@ -42,23 +52,25 @@ export default function Sidebar() {
           <p className="mt-1 text-xs text-white/60">
             Care coordination support
           </p>
-          <a
-            href="#"
-            className="mt-2 inline-flex items-center gap-1 text-xs text-teal"
-          >
-            Contact support <ArrowUpRight size={12} />
-          </a>
         </div>
 
         <div className="flex items-center gap-2 border-t border-white/10 px-1 pt-3">
           <div className="grid size-9 place-items-center rounded-full bg-white/15 text-xs font-semibold">
-            A
+            {firstName.charAt(0).toUpperCase()}
           </div>
           <div className="flex-1 leading-tight">
-            <p className="text-sm font-medium">Admin</p>
+            <p className="text-sm font-medium">{firstName}</p>
             <p className="text-xs text-white/50">Hospital administrator</p>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white"
+        >
+          <LogOut size={18} />
+          <span>Logout</span>
+        </button>
       </div>
     </aside>
   );
