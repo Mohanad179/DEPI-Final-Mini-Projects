@@ -185,7 +185,7 @@ export default function MedicalStaffSection() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 divide-x divide-gray-100 sm:grid-cols-4 lg:min-w-[420px]">
+        <div className="grid grid-cols-2 divide-x divide-gray-100 sm:grid-cols-4 lg:min-w-105">
           <div className="px-4 text-center">
             <p className="text-xl font-bold text-slate-900">{doctorsCount}</p>
             <p className="mt-0.5 text-xs text-gray-400">Doctors</p>
