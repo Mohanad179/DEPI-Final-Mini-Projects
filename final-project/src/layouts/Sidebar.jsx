@@ -1,8 +1,8 @@
 import { useContext } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Hospital, ShieldCheck, ArrowUpRight, LogOut } from "lucide-react";
+import { Hospital, ShieldCheck, LogOut } from "lucide-react";
 import { navItems } from "./navitems";
-import { authContext } from "../components/AuthContext/AuthContext";
+import { authContext } from "../components/AuthContext/auth-context";
 
 export default function Sidebar() {
   const { firstName, setToken } = useContext(authContext);
@@ -52,12 +52,6 @@ export default function Sidebar() {
           <p className="mt-1 text-xs text-white/60">
             Care coordination support
           </p>
-          <a
-            href="#"
-            className="mt-2 inline-flex items-center gap-1 text-xs text-teal"
-          >
-            Contact support <ArrowUpRight size={12} />
-          </a>
         </div>
 
         <div className="flex items-center gap-2 border-t border-white/10 px-1 pt-3">

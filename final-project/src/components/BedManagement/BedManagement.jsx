@@ -33,7 +33,7 @@ export default function BedManagementSection() {
       setData(response.data);
       setStatsError("");
     } catch (error) {
-      console.log(error);
+      console.error("Failed to load bed statistics:", error);
       setStatsError("Failed to load bed statistics");
     } finally {
       setIsStatsLoading(false);
@@ -46,7 +46,7 @@ export default function BedManagementSection() {
       setBeds(response.data);
       setBedError("");
     } catch (error) {
-      console.log(error);
+      console.error("Failed to load beds:", error);
       setBedError("Failed to load beds");
     } finally {
       setIsBedsLoading(false);
@@ -66,7 +66,7 @@ export default function BedManagementSection() {
       })
       .catch((error) => {
         if (!active) return;
-        console.log(error);
+        console.error("Failed to load bed data:", error);
         setStatsError("Failed to load bed statistics");
         setBedError("Failed to load beds");
       })
@@ -89,6 +89,7 @@ export default function BedManagementSection() {
         ...bed,
         status: "Available",
         patientName: "",
+        patientId: "",
       });
       return true;
     }
@@ -96,16 +97,15 @@ export default function BedManagementSection() {
   }
   async function deletePatient(id, bedNumber) {
     try {
-      if (id) {
-        await axios.delete(`${PATIENTS_URL}/${id}`);
-      }
+      if (!id) throw new Error("Cannot delete a patient without a patient record ID");
+      await axios.delete(`${PATIENTS_URL}/${id}`);
       await releaseBed(bedNumber);
       toast.success("Patient deleted successfully");
       await getBeds();
       await getStats();
       setselectedBed(null);
     } catch (error) {
-      console.log(error);
+      console.error("Failed to delete patient:", error);
       toast.error("Failed to delete patient");
     }
   }
@@ -128,7 +128,7 @@ export default function BedManagementSection() {
       await getStats();
       setselectedBed(null);
     } catch (error) {
-      console.log(error);
+      console.error("Failed to update patient status:", error);
       toast.error("Failed to update patient status");
     }
   }
@@ -162,6 +162,7 @@ export default function BedManagementSection() {
         ...latestBed,
         status,
         patientName: form.patientName,
+        patientId: data.id,
       });
       toast.success(
         status === "Occupied" ? "Patient assigned" : "Bed reserved",
@@ -171,9 +172,15 @@ export default function BedManagementSection() {
       setselectedBed(null);
       return true;
     } catch (error) {
-      console.log(error);
-      if (created)
-        await axios.delete(`${PATIENTS_URL}/${created.id}`).catch(() => {});
+      console.error("Failed to assign patient:", error);
+      if (created) {
+        try {
+          await axios.delete(`${PATIENTS_URL}/${created.id}`);
+        } catch (rollbackError) {
+          console.error("Failed to remove patient after bed update failure:", rollbackError);
+          toast.error("The patient record could not be rolled back; check the records.");
+        }
+      }
       const apiMessage =
         error.response?.data?.message ||
         error.response?.data?.error ||

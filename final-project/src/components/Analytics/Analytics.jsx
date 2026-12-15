@@ -72,7 +72,7 @@ export default function AnalyticsSection() {
         return response;
       })
       .catch((err) => {
-        console.log(err);
+        console.error("Failed to load analytics statistics:", err);
         setError("Failed to load analytics statistics");
         return err;
       });
@@ -86,7 +86,8 @@ export default function AnalyticsSection() {
         return response;
       })
       .catch((err) => {
-        console.log(err);
+        console.error("Failed to load analytics beds:", err);
+        setError("Failed to load some analytics data");
         return err;
       });
   }
@@ -99,7 +100,8 @@ export default function AnalyticsSection() {
         return response;
       })
       .catch((err) => {
-        console.log(err);
+        console.error("Failed to load analytics patients:", err);
+        setError("Failed to load some analytics data");
         return err;
       });
   }

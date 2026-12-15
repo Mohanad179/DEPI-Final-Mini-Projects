@@ -1,19 +1,24 @@
-# React + Vite
+# MediDash
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+MediDash is a React dashboard prototype for reviewing hospital operations, bed capacity, emergency cases, staff, and analytics. It uses external demo APIs and is not suitable for real clinical or personal data.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm install
+npm run dev
+```
 
-## React Compiler
+## Production checks
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+```sh
+npm run lint
+npm run build
+npm run preview
+```
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Deploy to Vercel
 
-## Expanding the ESLint configuration
+Import the repository into Vercel and set the project root to `final-project`. Vercel detects Vite; use `npm run build` as the build command and `dist` as the output directory. The included rewrite sends direct visits to client-side routes back to the app entry point.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The app's authentication and data services are hosted separately, and the dashboard currently uses public mock-data APIs. Do not enter real patient information or treat the prototype as HIPAA-compliant or production-secure.

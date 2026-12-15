@@ -1,8 +1,7 @@
-import { createContext, useState } from 'react'
+import { useState } from 'react'
+import { authContext } from "./auth-context";
 
-export const authContext = createContext(null)
-
-export default function AuthProvider({children}) {
+export default function AuthProvider({ children }) {
   const [firstName, setFirstNameState] = useState(
     () => localStorage.getItem("firstName") || sessionStorage.getItem("firstName") || ""
   )

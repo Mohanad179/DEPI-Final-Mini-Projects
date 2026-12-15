@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import axios from "axios";
 import { BEDS_URL, PATIENTS_URL, STAFF_URL } from "../../data/API";
 import { X } from "lucide-react";
 import toast from "react-hot-toast";
 
-export default function RegisterPatient({ onClose, onSuccess }) {
+function FieldError({ error }) {
+    return error ? (
+        <p className="mt-1 text-[11px] text-red-500">{error.message}</p>
+    ) : null;
+}
+
+export default function RegisterPatient({ arrivalTime, onClose, onSuccess }) {
     const [beds, setBeds] = useState([]);
     const [doctors, setDoctors] = useState([]);
     const [apiError, setApiError] = useState("");
@@ -13,7 +19,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
     const {
         register,
         handleSubmit,
-        watch,
+        control,
         formState: { errors, isSubmitting },
     } = useForm({
     defaultValues: {
@@ -25,7 +31,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
         department: "",
         assignedDoctor: "",
         status: "",
-        arrivalTime: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16),
+        arrivalTime,
         bedNumber: "",
     },
     });
@@ -36,67 +42,88 @@ export default function RegisterPatient({ onClose, onSuccess }) {
             const { data } = await axios.get(BEDS_URL);
             const bed = data.find((b) => b.bedNumber === formData.bedNumber);
 
-            if (!bed || bed.status !== "Available") {
+            if (
+                !bed ||
+                bed.status !== "Available" ||
+                bed.department !== formData.department
+            ) {
                 setBeds(data);
                 setApiError("This bed is no longer available, please choose another one");
                 return;
             }
+            const doctorIsInDepartment = doctors.some(
+                (doctor) =>
+                    doctor.role === "Doctor" &&
+                    doctor.department === formData.department &&
+                    doctor.name === formData.assignedDoctor
+            );
+            if (!doctorIsInDepartment) {
+                setApiError("Select a doctor from the chosen department");
+                return;
+            }
 
-            await axios.post(PATIENTS_URL, formData);
+            const { data: patient } = await axios.post(PATIENTS_URL, formData);
             try {
                 await axios.put(`${BEDS_URL}/${bed.id}`, {
                     ...bed,
                     status: "Occupied",
                     patientName: formData.patientName,
+                    patientId: patient.id,
                 });
-            } catch (bedError) {
-                toast.error("Patient registered, but failed to update bed");
+            } catch (bedUpdateError) {
+                try {
+                    await axios.delete(`${PATIENTS_URL}/${patient.id}`);
+                } catch (rollbackError) {
+                    console.error("Failed to remove patient after bed update failure:", rollbackError);
+                    setApiError("Bed update failed and the patient record could not be rolled back. Check the records before retrying.");
+                    toast.error("Registration is incomplete; check patient and bed records.");
+                    return;
+                }
+                throw bedUpdateError;
             }
             await onSuccess();
             onClose();
             toast.success("Patient added successfully");
         } catch (error) {
-            console.log(error);
+            console.error("Failed to register patient:", error);
             setApiError(error.response?.data?.message || "Failed to add patient");
             toast.error("Failed to add patient");
         }
     }
 
-    const selectedDepartment = watch("department");
+    const selectedDepartment = useWatch({ control, name: "department" });
 
-    async function getBeds(){
-        try {
-            const response = await axios.get(BEDS_URL);
-            setBeds(response.data);
-        } catch (error) {
-            console.log(error);
-            setApiError(error.response?.data?.message || "Failed to load beds")
-        }
-    }
-    async function getDoctors(){
-        try {
-            const response = await axios.get(STAFF_URL);
-            setDoctors(response.data);
-        } catch (error) {
-            console.log(error);
-            setApiError(error.response?.data?.message || "Failed to load doctors")
-        }
-    }
     useEffect(() => {
-        getBeds();
-        getDoctors();
+        let active = true;
+        Promise.allSettled([axios.get(BEDS_URL), axios.get(STAFF_URL)]).then(
+            ([bedsResult, doctorsResult]) => {
+                if (!active) return;
+
+                if (bedsResult.status === "fulfilled") {
+                    setBeds(bedsResult.value.data);
+                } else {
+                    console.error("Failed to load beds:", bedsResult.reason);
+                }
+
+                if (doctorsResult.status === "fulfilled") {
+                    setDoctors(doctorsResult.value.data);
+                } else {
+                    console.error("Failed to load doctors:", doctorsResult.reason);
+                }
+
+                const errors = [];
+                if (bedsResult.status === "rejected") errors.push("Failed to load beds");
+                if (doctorsResult.status === "rejected") errors.push("Failed to load doctors");
+                setApiError(errors.join(". "));
+            },
+        );
+        return () => {
+            active = false;
+        };
     }, []);
 
     const availableBeds = beds.filter((bed) =>bed.status === "Available" &&(!selectedDepartment || bed.department === selectedDepartment));
     const availableDoctors = doctors.filter((doctor) =>doctor.role === "Doctor" &&(!selectedDepartment ||doctor.department === selectedDepartment));
-    
-    const ErrorMessage = ({ name }) => {
-        return errors[name] ? (
-            <p className="mt-1 text-[11px] text-red-500">
-                {errors[name].message}
-            </p>
-        ) : null;
-    };
 
     return (
         <div onClick={onClose}  className="fixed inset-0 z-60 flex items-center justify-center bg-black/40 p-4">
@@ -121,7 +148,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                             })}
                             className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10"
                             placeholder="Enter patient name"/>
-                        <ErrorMessage name="patientName" />
+                        <FieldError error={errors.patientName} />
                     </label>
                     <label className="text-sm text-slate-600">
                         Age
@@ -142,7 +169,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                             className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10"
                             placeholder="Enter age"
                         />
-                        <ErrorMessage name="age" />
+                        <FieldError error={errors.age} />
                     </label>
                     <label className="text-sm text-slate-600">
                         Gender
@@ -155,7 +182,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                             <option value="Male">Male</option>
                             <option value="Female">Female</option>
                         </select>
-                        <ErrorMessage name="gender" />
+                        <FieldError error={errors.gender} />
                     </label>
                     <label className="text-sm text-slate-600 sm:col-span-2">
                         Condition
@@ -166,7 +193,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                             className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10"
                             placeholder="Enter patient condition"
                         />
-                        <ErrorMessage name="condition" />
+                        <FieldError error={errors.condition} />
                     </label>
                     <label className="text-sm text-slate-600">
                         Priority
@@ -178,7 +205,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                                 </option>
                             ))}
                         </select>
-                        <ErrorMessage name="priority" />
+                        <FieldError error={errors.priority} />
                     </label>
                     <label className="text-sm text-slate-600">
                         Department
@@ -190,7 +217,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                                 </option>
                             ))}
                         </select>
-                        <ErrorMessage name="department" />
+                        <FieldError error={errors.department} />
                     </label>
                     <label className="text-sm text-slate-600">
                         Assigned doctor
@@ -209,7 +236,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                                 </option>
                             ))}
                             </select>
-                        <ErrorMessage name="assignedDoctor" />
+                        <FieldError error={errors.assignedDoctor} />
                     </label>
                     <label className="text-sm text-slate-600">
                         Status
@@ -221,7 +248,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                                 </option>
                             ))}
                         </select>
-                        <ErrorMessage name="status" />
+                        <FieldError error={errors.status} />
                     </label>
                     <label className="text-sm text-slate-600">
                         Arrival time
@@ -231,7 +258,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                                 required: "Arrival time is required",
                             })}
                             className="mt-1.5 w-full rounded-md border border-[#dce4eb] px-3 py-2 text-sm text-[#263950] outline-none transition focus:border-[#20B99A] focus:ring-2 focus:ring-[#20B99A]/10"/>
-                        <ErrorMessage name="arrivalTime" />
+                        <FieldError error={errors.arrivalTime} />
                     </label>
                     <label className="text-sm text-slate-600">
                         Bed number
@@ -250,7 +277,7 @@ export default function RegisterPatient({ onClose, onSuccess }) {
                                 </option>
                             ))}
                             </select>
-                        <ErrorMessage name="bedNumber" />
+                        <FieldError error={errors.bedNumber} />
                     </label>
                 </div>
 

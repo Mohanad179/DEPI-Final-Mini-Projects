@@ -1,19 +1,9 @@
-import axios from "axios";
-import { useEffect, useState, Fragment } from "react";
+import { Fragment } from "react";
 import { Bed, TrendingUp, Check } from "lucide-react";
 import MiniBars from "../MiniBars/MiniBars";
 
 export default function DataCard({ stats }) {
-  let [fetchedStats, setFetchedStats] = useState([]);
-  const data = stats ? [stats] : fetchedStats;
-
-  useEffect(() => {
-    if (stats) return;
-    axios
-      .get("https://6b09df9f6a4ecd58b00804b5.mockapi.io/statistics")
-      .then((response) => setFetchedStats(response.data))
-      .catch((error) => console.log(error));
-  }, [stats]);
+  const data = stats ? [stats] : [];
 
   return (
     <div className="grid h-full w-full min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">

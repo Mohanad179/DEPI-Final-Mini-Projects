@@ -3,6 +3,7 @@ import axios from "axios";
 import {Search,Plus,MoreHorizontal,ChevronLeft,ChevronRight,AlertCircle,ListFilter,Dot,} from "lucide-react";
 import PatientDetails from "../PatientDetails/PatientDetails";
 import { BEDS_URL, PATIENTS_URL } from "../../data/API";
+import { formatArrival, getLocalDateTimeNow } from "../../data/date";
 import RegisterPatient from "./Registerpatient";
 import toast from "react-hot-toast";
 
@@ -40,20 +41,6 @@ const statusStyles = {
 
 function getInitials(name = "") {
   return name.trim().split(" ").slice(0, 2).map((word) => word[0]).join("").toUpperCase();
-}
-
-export function formatArrival(date) {
-  if (!date) return "--";
-
-  const arrival = new Date(date);
-
-  if (Number.isNaN(arrival.getTime())) return "--";
-
-  return arrival.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
 }
 
 // Waiting Time
@@ -94,6 +81,7 @@ export default function EmergencyCasesSection() {
   const [priority, setPriority] = useState("all");
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
+  const [registrationTime, setRegistrationTime] = useState("");
   
 
   async function releaseBed(bedNumber) {
@@ -101,7 +89,12 @@ export default function EmergencyCasesSection() {
     const { data } = await axios.get(BEDS_URL);
     const bed = data.find((b) => b.bedNumber === bedNumber);
     if (bed) {
-        await axios.put(`${BEDS_URL}/${bed.id}`, {...bed,status: "Available",patientName: ""});
+        await axios.put(`${BEDS_URL}/${bed.id}`, {
+          ...bed,
+          status: "Available",
+          patientName: "",
+          patientId: "",
+        });
     }
 }
   async function deletePatient(id) {
@@ -113,7 +106,7 @@ export default function EmergencyCasesSection() {
       toast.success("Patient deleted successfully");
       await getPatients();
     } catch (error) {
-      console.log(error);
+      console.error("Failed to delete patient:", error);
       toast.error("Failed to delete patient");
     }
   }
@@ -126,7 +119,7 @@ export default function EmergencyCasesSection() {
       setSelectedPatient(null);
       toast.success("Patient status updated successfully");
     } catch (error) {
-      console.log(error);
+      console.error("Failed to update patient status:", error);
       toast.error("Failed to update patient status");
     }
 }
@@ -136,7 +129,7 @@ export default function EmergencyCasesSection() {
       setPatients(response.data);
       setError("");
     } catch (error) {
-      console.log(error);
+      console.error("Failed to load emergency cases:", error);
       setError("Failed to fetch emergency cases");
     }
   }
@@ -162,20 +155,17 @@ export default function EmergencyCasesSection() {
     return matchesSearch && matchesPriority && matchesStatus;
   });
 
-  useEffect(() => {
-    setPage(1);
-  }, [search, priority, status]);
-
   // pagination
-  const totalPages = Math.max(1,Math.ceil(filteredPatients.length / PAGE_SIZE),);
-  const startIndex = (page - 1) * PAGE_SIZE;
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredPatients.length / PAGE_SIZE),
+  );
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
   const currentPatients = filteredPatients.slice(
     startIndex,
     startIndex + PAGE_SIZE,
   );
-  useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
 
   // average waiting time
   const waitingPatients = patients.filter((patient) => patient.status === "Waiting");
@@ -216,7 +206,7 @@ export default function EmergencyCasesSection() {
             Triage, prioritize, and coordinate emergency patient care
           </p>
         </div>
-        <button type="button" onClick={() => setAddPatient(true)} className="flex h-10 cursor-pointer items-center gap-2 rounded-md bg-[#087f70] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#06695d] active:scale-95" >
+        <button type="button" onClick={() => { setRegistrationTime(getLocalDateTimeNow()); setAddPatient(true); }} className="flex h-10 cursor-pointer items-center gap-2 rounded-md bg-[#087f70] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#06695d] active:scale-95" >
           <Plus size={16} strokeWidth={2.5} />
           Register patient
         </button>
@@ -263,11 +253,11 @@ export default function EmergencyCasesSection() {
         <div className="flex flex-col gap-2.5 border-b border-line p-4 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#91a0b1]" />
-            <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient name, ID, or condition..." className="h-10 w-full rounded-md border border-[#dce4eb] bg-white pl-9 pr-3 text-sm text-ink outline-none placeholder:text-[#a4afbc] transition focus:border-teal focus:ring-2 focus:ring-teal/10" />
+            <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search patient name, ID, or condition..." className="h-10 w-full rounded-md border border-[#dce4eb] bg-white pl-9 pr-3 text-sm text-ink outline-none placeholder:text-[#a4afbc] transition focus:border-teal focus:ring-2 focus:ring-teal/10" />
           </div>
           <div className="w-full sm:w-40">
             <div className="relative">
-              <select value={priority} onChange={(e) => setPriority(e.target.value)} className="h-10 w-full appearance-none rounded-md border border-[#dce4eb] bg-white pl-3 pr-8 text-sm text-[#526176] outline-none transition hover:border-teal focus:border-teal focus:ring-2 focus:ring-teal/10">
+              <select value={priority} onChange={(e) => { setPriority(e.target.value); setPage(1); }} className="h-10 w-full appearance-none rounded-md border border-[#dce4eb] bg-white pl-3 pr-8 text-sm text-[#526176] outline-none transition hover:border-teal focus:border-teal focus:ring-2 focus:ring-teal/10">
                 <option value="all">All priorities</option>
                 <option value="P1">P1</option>
                 <option value="P2">P2</option>
@@ -279,7 +269,7 @@ export default function EmergencyCasesSection() {
           </div>
           <div className="w-full sm:w-40">
             <div className="relative">
-              <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 w-full appearance-none rounded-md border border-[#dce4eb] bg-white pl-3 pr-8 text-sm text-[#526176] outline-none transition hover:border-teal focus:border-teal focus:ring-2 focus:ring-teal/10" >
+              <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="h-10 w-full appearance-none rounded-md border border-[#dce4eb] bg-white pl-3 pr-8 text-sm text-[#526176] outline-none transition hover:border-teal focus:border-teal focus:ring-2 focus:ring-teal/10" >
                 <option value="all">All statuses</option>
                 <option value="In Treatment">In treatment</option>
                 <option value="Observation">Observation</option>
@@ -415,23 +405,23 @@ export default function EmergencyCasesSection() {
             emergency cases
           </p>
           <div className="flex items-center gap-1">
-            <button disabled={page === 1} onClick={() => setPage((prev) => Math.max(1, prev - 1))} className="flex h-8 items-center gap-1 rounded border border-[#e1e8ee] px-2.5 text-xs text-[#65758a] transition hover:bg-bg disabled:cursor-not-allowed disabled:opacity-40" >
+            <button disabled={currentPage === 1} onClick={() => setPage((prev) => Math.max(1, prev - 1))} className="flex h-8 items-center gap-1 rounded border border-[#e1e8ee] px-2.5 text-xs text-[#65758a] transition hover:bg-bg disabled:cursor-not-allowed disabled:opacity-40" >
               <ChevronLeft size={14} />
               Previous
             </button>
             {Array.from({ length: totalPages }, (_, index) => index + 1)
-              .filter( (number) =>   number === 1 ||   number === totalPages ||   Math.abs(number - page) <= 1,)
+              .filter( (number) =>   number === 1 ||   number === totalPages ||   Math.abs(number - currentPage) <= 1,)
               .map((number, index, array) => (
                 <span key={number} className="flex items-center gap-1">
                   {index > 0 && array[index - 1] !== number - 1 && (
                     <span className="px-0.5 text-xs text-[#91a0b1]">...</span>
                   )}
-                  <button onClick={() => setPage(number)} className={`h-8 min-w-8 rounded px-2 text-xs font-semibold transition ${page === number ? "bg-[#087f70] text-white shadow-sm" : "border border-[#e1e8ee] text-[#64758a] hover:bg-[#f1f6f7]"}`} >
+                  <button onClick={() => setPage(number)} className={`h-8 min-w-8 rounded px-2 text-xs font-semibold transition ${currentPage === number ? "bg-[#087f70] text-white shadow-sm" : "border border-[#e1e8ee] text-[#64758a] hover:bg-[#f1f6f7]"}`} >
                     {number}
                   </button>
                 </span>
               ))}
-            <button disabled={page === totalPages} onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))} className="flex h-8 items-center gap-1 rounded border border-[#e1e8ee] px-2.5 text-xs text-[#65758a] transition hover:bg-bg disabled:cursor-not-allowed disabled:opacity-40" >
+            <button disabled={currentPage === totalPages} onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))} className="flex h-8 items-center gap-1 rounded border border-[#e1e8ee] px-2.5 text-xs text-[#65758a] transition hover:bg-bg disabled:cursor-not-allowed disabled:opacity-40" >
               Next
               <ChevronRight size={14} />
             </button>
@@ -440,7 +430,11 @@ export default function EmergencyCasesSection() {
       </div>
       <PatientDetails patient={selectedPatient} onClose={() => setSelectedPatient(null)} onDelete={deletePatient} onUpdateStatus={updatePatientStatus} />
       {addPatient && (
-        <RegisterPatient onClose={() => setAddPatient(false)} onSuccess={getPatients}/>
+        <RegisterPatient
+          arrivalTime={registrationTime}
+          onClose={() => setAddPatient(false)}
+          onSuccess={getPatients}
+        />
       )}
     </div>
   );

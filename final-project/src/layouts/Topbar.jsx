@@ -1,6 +1,6 @@
 import { Hospital, Bell } from "lucide-react";
 import { useContext } from "react";
-import { authContext } from "../components/AuthContext/AuthContext";
+import { authContext } from "../components/AuthContext/auth-context";
 
 export default function Topbar() {
   const { firstName } = useContext(authContext);

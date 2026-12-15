@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
 import axios from "axios"
 import { LOGIN_URL } from "../../data/API"
-import { authContext } from "../AuthContext/AuthContext"
+import { authContext } from "../AuthContext/auth-context"
 import { useContext, useState } from "react"
 import { Eye, EyeOff, Mail, ShieldCheck, ChevronRight, Plus, Sparkles, LoaderCircle } from "lucide-react"
 import image from "../../assets/medidash-command-center.png"
@@ -68,7 +68,7 @@ export default function LoginForm() {
           </div>
 
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-teal">
-            Secure clinical access
+            Demo environment
           </p>
           <h1 className="text-4xl font-semibold tracking-tight text-ink min-[900px]:text-5xl">
             Welcome back
@@ -156,7 +156,7 @@ export default function LoginForm() {
 
           <p className="mt-12 flex items-center justify-center gap-2 text-center text-[11px] text-ink/40">
             <ShieldCheck size={14} />
-            HIPAA-compliant · 256-bit encryption · Monitored access
+            Demo only · Do not enter real patient information
           </p>
         </div>
       </section>
@@ -182,7 +182,7 @@ export default function LoginForm() {
             </div>
             <span className="flex items-center gap-2 rounded-full bg-slate-900/70 px-4 py-2 text-xs font-medium text-white backdrop-blur">
               <span className="size-2 rounded-full bg-teal" />
-              Systems operational
+              Demo environment
             </span>
           </div>
 
@@ -197,7 +197,7 @@ export default function LoginForm() {
               One intelligent view.
             </h2>
             <p className="mt-4 text-sm text-white/80">
-              Coordinate emergency response, beds, and clinical teams in real time.
+              Review emergency response, beds, and clinical team workflows.
             </p>
 
             <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/20 pt-6">

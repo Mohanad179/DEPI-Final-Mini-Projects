@@ -23,23 +23,43 @@ export default function MedicalStaffSection() {
     member: null,
   });
 
-  async function getStaff() {
-    setLoading(true);
-    try {
-      const { data } = await axios.get(STAFF_URL);
-      setStaff(Array.isArray(data) ? data : []);
-      setError("");
-    } catch (err) {
-      console.log(err);
-      setError("Failed to load medical staff");
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    getStaff();
+    let active = true;
+    axios
+      .get(STAFF_URL)
+      .then(({ data }) => {
+        if (!active) return;
+        setStaff(Array.isArray(data) ? data : []);
+        setError("");
+      })
+      .catch((err) => {
+        if (!active) return;
+        console.error("Failed to load medical staff:", err);
+        setError("Failed to load medical staff");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
+
+  function retryGetStaff() {
+    setLoading(true);
+    axios
+      .get(STAFF_URL)
+      .then(({ data }) => {
+        setStaff(Array.isArray(data) ? data : []);
+        setError("");
+      })
+      .catch((err) => {
+        console.error("Failed to load medical staff:", err);
+        setError("Failed to load medical staff");
+      })
+      .finally(() => setLoading(false));
+  }
 
   async function handleSave(values, existingMember) {
     try {
@@ -67,7 +87,7 @@ export default function MedicalStaffSection() {
       }
       return true;
     } catch (err) {
-      console.log(err);
+      console.error("Failed to save staff member:", err);
       toast.error("Failed to save changes");
       return false;
     }
@@ -81,7 +101,7 @@ export default function MedicalStaffSection() {
       toast.success("Staff member removed");
       setModal({ open: false, mode: "add", member: null });
     } catch (err) {
-      console.log(err);
+      console.error("Failed to remove staff member:", err);
       toast.error("Failed to remove staff member");
     }
   }
@@ -255,7 +275,7 @@ export default function MedicalStaffSection() {
           <p className="text-sm font-medium text-slate-700">{error}</p>
           <button
             type="button"
-            onClick={getStaff}
+            onClick={retryGetStaff}
             className="rounded-xl bg-navy px-4 py-2 text-xs font-medium text-white hover:bg-navy/90"
           >
             Retry

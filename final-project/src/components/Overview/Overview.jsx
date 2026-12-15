@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { Doughnut, Line } from "react-chartjs-2";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement, Filler } from "chart.js";
 import MiniBars from '../MiniBars/MiniBars';
+import { PATIENTS_URL, STAFF_URL, STATS_URL } from "../../data/API";
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement, Filler);
 const ratio = (a, b) => (b ? a / b : 0)
@@ -60,6 +61,7 @@ function formatTime(time) {
 export default function Beds() {
 
     let [data, setData] = useState([]);
+    const [hasLoadError, setHasLoadError] = useState(false);
     let [Activepatients, setActivePatient] = useState([]);
     let [patients, setPatients] = useState([]);
 
@@ -78,7 +80,7 @@ export default function Beds() {
     const [admition, setAdmition] = useState(null);
 
     async function getStatictics() {
-        return await axios.get("https://6b09df9f6a4ecd58b00804b5.mockapi.io/statistics")
+        return await axios.get(STATS_URL)
             .then((response) => {
                 const statistics = Array.isArray(response.data) ? response.data
                     : [];
@@ -95,17 +97,17 @@ export default function Beds() {
                         }]
                     });
                 }
-                console.log("Statistics", response);
                 return response;
             })
             .catch((error) => {
-                console.log(error);
+                console.error("Failed to load overview statistics:", error);
+                setHasLoadError(true);
                 return error;
             });
     }
 
     async function getPatients() {
-        return await axios.get("https://6b09df9f6a4ecd58b00804b5.mockapi.io/patients")
+        return await axios.get(PATIENTS_URL)
             .then((response) => {
 
                 const patientsData = Array.isArray(response.data)
@@ -175,19 +177,17 @@ export default function Beds() {
                     });
                 }
 
-                console.log('patients', response);
-                console.log('Patient Arrivals (per hour)', hourCounts);
-
                 return response;
             })
             .catch((error) => {
-                console.log(error);
+                console.error("Failed to load overview patients:", error);
+                setHasLoadError(true);
                 return error;
             });
     }
 
     async function getStaff() {
-        return axios.get('https://6b09d76f6a4ecd58b007fde5.mockapi.io/staff')
+        return axios.get(STAFF_URL)
             .then((response) => {
                 setDuty(response.data.filter((staff) => staff.status === "On Duty"));
                 setDoctor(response.data.filter((staff) => staff.role === "Doctor"));
@@ -195,9 +195,11 @@ export default function Beds() {
                 setMorning(response.data.filter((staff) => staff.shift === "Morning"));
                 setNight(response.data.filter((staff) => staff.shift === "Night"));
                 setEvening(response.data.filter((staff) => staff.shift === "Evening"));
-                console.log("Staff Response:", response.data);
             })
-            .catch((error) => error);
+            .catch((error) => {
+                console.error("Failed to load overview staff:", error);
+                setHasLoadError(true);
+            });
     }
 
     useEffect(() => {
@@ -214,12 +216,17 @@ export default function Beds() {
 
             <p className="mt-2 flex items-center text-sm text-gray-500">
                 <Dot size={20} color="green" className="shrink-0" />
-                Live operational status across St. Joseph Medical Center
+                Operational overview for St. Claire Medical Center
             </p>
+            {hasLoadError && (
+                <p role="alert" className="mt-3 text-sm text-red-600">
+                    Some dashboard data could not be loaded. Refresh to try again.
+                </p>
+            )}
 
             <div className="mt-6 grid w-full grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-5">
                 <div className="h-full min-w-0 col-span-1 md:col-span-2 xl:col-span-2">
-                    <DataCard />
+                    <DataCard stats={data[0]} />
                 </div>
 
                 {data.map((item) => (
@@ -316,7 +323,14 @@ export default function Beds() {
                         </div>
                     </div>
 
-                    {patients.slice(0, 3).map((patient) => (
+                    {patients
+                        .filter(
+                            (patient) =>
+                                patient.priority === "Critical" &&
+                                patient.status !== "Discharged"
+                        )
+                        .slice(0, 3)
+                        .map((patient) => (
                         <div key={patient.id}
                             className="flex items-center justify-between gap-4 py-4 pe-4 border-b border-gray-100 last:border-0">
                             <div className="flex h-14 w-20 shrink-0 flex-col items-center justify-center rounded-lg text-white bg-red-500">

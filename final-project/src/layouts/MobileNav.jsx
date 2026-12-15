@@ -1,8 +1,8 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { useContext } from "react";
-import { Hospital, ChevronDown, Bell, LogOut } from "lucide-react";
+import { Hospital, Bell, LogOut } from "lucide-react";
 import { navItems } from "./navitems";
-import { authContext } from "../components/AuthContext/AuthContext";
+import { authContext } from "../components/AuthContext/auth-context";
 
 export default function MobileNav() {
   const { firstName ,setToken } = useContext(authContext);
@@ -21,10 +21,6 @@ export default function MobileNav() {
           <Hospital size={26} className="text-teal" />
           <span className="text-lg font-semibold">MediDash</span>
         </div>
-
-        <button className="hidden items-center gap-1 text-sm md:flex">
-          St. Claire Medical Center <ChevronDown size={14} />
-        </button>
 
         <div className="flex items-center gap-4">
           <button className="relative" aria-label="Notifications">

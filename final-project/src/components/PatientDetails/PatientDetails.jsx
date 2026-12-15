@@ -1,5 +1,5 @@
 import {X,CircleDot} from "lucide-react";
-import { formatArrival } from "../EmergencyCases/EmergencyCases";
+import { formatArrival } from "../../data/date";
 import { useState } from "react";
 
 

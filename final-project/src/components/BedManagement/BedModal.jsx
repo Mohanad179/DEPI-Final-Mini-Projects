@@ -93,10 +93,25 @@ export default function BedModal({
 
   async function findPatientRecord() {
     const response = await axios.get(PATIENTS_URL);
+    const patients = Array.isArray(response.data) ? response.data : [];
+    const bedRecords = patients.filter(
+      (patient) => String(patient.bedNumber) === String(bed.bedNumber),
+    );
+
     return (
-      response.data.find((patient) => patient.bedNumber === bed.bedNumber) ??
-      response.data.find(
+      patients.find(
+        (patient) => String(patient.id) === String(bed.patientId),
+      ) ??
+      bedRecords.find(
         (patient) =>
+          bed.patientName &&
+          normalize(patient.patientName) === normalize(bed.patientName),
+      ) ??
+      bedRecords.find((patient) => patient.status !== "Discharged") ??
+      bedRecords[0] ??
+      patients.find(
+        (patient) =>
+          bed.patientName &&
           normalize(patient.patientName) === normalize(bed.patientName),
       )
     );
@@ -129,7 +144,11 @@ export default function BedModal({
     setIsDeletingPatient(true);
     try {
       const record = patientRecord ?? (await findPatientRecord());
-      await onDelete(record?.id, bed.bedNumber);
+      if (!record) {
+        setRecordError(`No record found for ${bed.patientName}`);
+        return;
+      }
+      await onDelete(record.id, bed.bedNumber);
     } catch (error) {
       console.error("Failed to find patient record for deletion:", error);
       setRecordError("Failed to load patient record");
